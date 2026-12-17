@@ -1,0 +1,67 @@
+import { JosefinSans_400Regular } from '@expo-google-fonts/josefin-sans/400Regular';
+import { JosefinSans_400Regular_Italic } from '@expo-google-fonts/josefin-sans/400Regular_Italic';
+import { JosefinSans_600SemiBold } from '@expo-google-fonts/josefin-sans/600SemiBold';
+import { Limelight_400Regular } from '@expo-google-fonts/limelight/400Regular';
+import { useFonts } from 'expo-font';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useReducer, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { SceneView } from './src/components/SceneView';
+import { TitleScreen } from './src/components/TitleScreen';
+import { newGame, reducer } from './src/game/reducer';
+import { loadGame, saveGame } from './src/game/storage';
+import type { GameState } from './src/game/types';
+import { colors } from './src/theme';
+
+export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    JosefinSans_400Regular,
+    JosefinSans_400Regular_Italic,
+    JosefinSans_600SemiBold,
+    Limelight_400Regular,
+  });
+  const [state, dispatch] = useReducer(reducer, undefined, newGame);
+  /** `undefined`, solange der Spielstand noch gelesen wird. */
+  const [save, setSave] = useState<GameState | null>();
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    loadGame().then(setSave);
+  }, []);
+
+  useEffect(() => {
+    if (playing) saveGame(state);
+  }, [playing, state]);
+
+  const ready = (fontsLoaded || fontError) && save !== undefined;
+
+  return (
+    <View style={styles.root}>
+      <StatusBar style="light" />
+      {ready &&
+        (playing ? (
+          <SceneView state={state} dispatch={dispatch} />
+        ) : (
+          <TitleScreen
+            onNewGame={() => {
+              dispatch({ type: 'newGame' });
+              setPlaying(true);
+            }}
+            onContinue={
+              save
+                ? () => {
+                    dispatch({ type: 'load', state: save });
+                    setPlaying(true);
+                  }
+                : undefined
+            }
+          />
+        ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.night },
+});

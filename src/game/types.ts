@@ -1,0 +1,72 @@
+export type SceneId = 'arrival' | 'floor1' | 'floor2' | 'floor3' | 'ending';
+
+export type Speaker = 'narrator' | 'thought' | 'sheep';
+
+/** Kleine Inszenierung, die eine Szene zu einem Textschritt zeigen kann. */
+export type Effect = 'bleat' | 'knock' | 'doorOpen';
+
+export interface Step {
+  speaker: Speaker;
+  text: string;
+  effect?: Effect;
+}
+
+export interface Choice {
+  label: string;
+  /** Folgedialog. Ohne Angabe schließt sich das Textfeld. */
+  dialog?: string;
+}
+
+export interface Dialog {
+  steps: Step[];
+  /** Erscheinen beim letzten Schritt. Schließt `setFlags` und `goTo` aus. */
+  choices?: Choice[];
+  /** Werden gesetzt, wenn der Dialog zu Ende gelesen ist. */
+  setFlags?: string[];
+  goTo?: SceneId;
+}
+
+export interface Hotspot {
+  id: string;
+  label: string;
+  rect: { x: number; y: number; width: number; height: number };
+  /** Der erste Eintrag, dessen Bedingung erfüllt ist, gewinnt. */
+  dialogs: { requires?: string; dialog: string }[];
+}
+
+export interface IllustratedScene {
+  kind: 'illustrated';
+  title: string;
+  intro: string;
+  hotspots: Hotspot[];
+}
+
+export interface EmptyScene {
+  kind: 'empty';
+  title: string;
+  color: string;
+  /** Ohne Nachfolger endet das Spiel hier. */
+  next?: SceneId;
+}
+
+export type Scene = IllustratedScene | EmptyScene;
+
+export interface Story {
+  start: SceneId;
+  scenes: Record<SceneId, Scene>;
+  dialogs: Record<string, Dialog>;
+}
+
+export interface GameState {
+  sceneId: SceneId;
+  flags: string[];
+  dialog: { id: string; step: number } | null;
+}
+
+export type GameAction =
+  | { type: 'newGame' }
+  | { type: 'load'; state: GameState }
+  | { type: 'tapHotspot'; hotspotId: string }
+  | { type: 'advance' }
+  | { type: 'choose'; index: number }
+  | { type: 'nextScene' };

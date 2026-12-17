@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Leuchtturmparty",
+    "slug": "leuchtturmparty",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "lang": "de",
+      "name": "Leuchtturmparty"
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "backgroundColor": "#08151F"
+  }
+}
