@@ -2,11 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { playBleat, playDoor, playKnock, playLongBleat, playSquall, setAmbience } from '../audio/sound';
+import {
+  playBleat,
+  playDoor,
+  playDoorSlam,
+  playKnock,
+  playLongBleat,
+  playSquall,
+  setAmbience,
+} from '../audio/sound';
 import { story } from '../content/story';
 import { currentStep } from '../game/reducer';
-import type { Effect, GameAction, GameState } from '../game/types';
+import type { Effect, GameAction, GameState, SceneId } from '../game/types';
 import { Arrival } from '../scenes/Arrival';
+import { Entrance } from '../scenes/Entrance';
 import { EmptyScene } from '../scenes/EmptyScene';
 import { HotspotLayer } from './HotspotLayer';
 import { JointOverlay } from './JointOverlay';
@@ -21,6 +30,12 @@ const EFFECT_SOUNDS: Record<Effect, () => void> = {
   longBleat: playLongBleat,
   knock: playKnock,
   doorOpen: playDoor,
+  doorSlam: playDoorSlam,
+};
+
+const ILLUSTRATIONS: Partial<Record<SceneId, typeof Arrival>> = {
+  arrival: Arrival,
+  floor1: Entrance,
 };
 
 interface Props {
@@ -47,10 +62,19 @@ export function SceneView({ state, dispatch }: Props) {
     lastEffect.current = effect;
   }, [effect]);
 
-  const outdoors = scene.kind === 'illustrated';
+  const place =
+    state.sceneId === 'arrival'
+      ? 'outdoors'
+      : scene.kind === 'empty'
+        ? 'silent'
+        : effect === 'doorOpen'
+          ? 'doorway'
+          : 'indoors';
   useEffect(() => {
-    setAmbience(outdoors);
-  }, [outdoors]);
+    setAmbience(place);
+  }, [place]);
+
+  const Illustration = ILLUSTRATIONS[state.sceneId];
 
   const advance = () => dispatch({ type: 'advance' });
 
@@ -93,8 +117,7 @@ export function SceneView({ state, dispatch }: Props) {
           />
         ) : (
           <>
-            {/* Bisher gibt es nur eine Illustration. Weitere Szenen hier zuordnen. */}
-            <Arrival effect={effect} onSquall={playSquall} />
+            {Illustration && <Illustration effect={effect} onSquall={playSquall} />}
             {current ? (
               // Auch ein Tippen in die Szene blättert weiter.
               <Pressable

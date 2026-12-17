@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 import {
   Easing,
+  useAnimatedReaction,
   useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 /** Periode der ruhigen Bewegungen. Sie gehen darin ganzzahlig auf, damit alles nahtlos bleibt. */
 const PERIOD_SECONDS = 24;
@@ -84,4 +86,14 @@ export function squall(clock: number, x: number) {
   if (t < 0.4) return Math.sin(((t + 0.5) / 0.9) * (Math.PI / 2)) ** 2;
   if (t < 1.8) return 1;
   return Math.cos(((t - 1.8) / 2.2) * (Math.PI / 2)) ** 2;
+}
+
+/** Ruft `onSquall`, sobald eine starke Böe ins Bild zieht. */
+export function useOnSquall(clock: Clock, onSquall?: () => void) {
+  useAnimatedReaction(
+    () => squall(clock.value, 0) > 0,
+    (blowing, before) => {
+      if (blowing && before === false && onSquall) scheduleOnRN(onSquall);
+    },
+  );
 }

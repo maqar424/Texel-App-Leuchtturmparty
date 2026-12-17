@@ -49,7 +49,21 @@ for (const choice of ['Joint anbieten', 'Lieber selbst ziehen']) {
     await readUntil(page, 'Du gehst trotzdem hinein.');
     await panel(page).click();
 
-    for (const title of ['Etage 1', 'Etage 2', 'Etage 3']) {
+    await expect(panel(page)).toContainText('Drei Seefahrer');
+    await expect(page.getByTestId('joint')).toBeVisible();
+    await readUntil(page, 'hier kifft ja niemand');
+    await readUntil(page, 'fällt die Tür ins Schloss');
+    await readUntil(page, 'zuckt keiner');
+    await panel(page).click();
+    await button(page, 'Getränk').click();
+    await readUntil(page, 'Voll aufmerksam');
+    await panel(page).click();
+    await button(page, 'Treppe nach oben').click();
+    await button(page, 'Hochgehen').click();
+    await readUntil(page, 'die Stimmung lockert sich');
+    await panel(page).click();
+
+    for (const title of ['Etage 2', 'Etage 3']) {
       await expect(page.getByRole('heading', { name: title })).toBeVisible();
       await expect(page.getByTestId('joint')).toBeVisible();
       await button(page, 'Weiter').click();

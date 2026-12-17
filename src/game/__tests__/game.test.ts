@@ -30,12 +30,14 @@ describe('Szene 1', () => {
     expect(texts.slice(-2)).toEqual(['Määäääh.', 'Ich hab kein gutes Gefühl bei der Sache.']);
 
     s = read(reducer(read(tap(s, 'door')), { type: 'choose', index: 0 }));
+    expect(s.sceneId).toBe('floor1');
+    s = read(reducer(read(tap(s, 'stairs')), { type: 'choose', index: 0 }));
     const visited = [s.sceneId];
     for (let i = 0; i < 5; i++) {
       s = reducer(s, { type: 'nextScene' });
       visited.push(s.sceneId);
     }
-    expect(visited).toEqual(['floor1', 'floor2', 'floor3', 'ending', 'ending', 'ending']);
+    expect(visited).toEqual(['floor2', 'floor3', 'ending', 'ending', 'ending', 'ending']);
     expect(reducer(s, { type: 'newGame' })).toEqual(newGame());
   });
 
@@ -70,6 +72,23 @@ describe('story.ts', () => {
   });
 });
 
+describe('Hotspots', () => {
+  it('verdecken sich nicht gegenseitig in der Mitte', () => {
+    for (const scene of Object.values(story.scenes)) {
+      if (scene.kind !== 'illustrated') continue;
+      for (const { id, rect } of scene.hotspots) {
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        // Später genannte Hotspots liegen oben.
+        const hit = scene.hotspots.findLast(
+          ({ rect: r }) => x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height,
+        );
+        expect(hit?.id).toBe(id);
+      }
+    }
+  });
+});
+
 describe('Spielstand', () => {
   it('übersteht Speichern und Laden', () => {
     const s = tap(read(newGame()), 'sheep');
@@ -81,11 +100,11 @@ describe('Spielstand', () => {
     '',
     'kaputt{',
     'null',
-    '{"version":1}',
-    '{"version":0,"state":{"sceneId":"arrival","flags":[],"dialog":null}}',
-    '{"version":1,"state":{"sceneId":"keller","flags":[],"dialog":null}}',
-    '{"version":1,"state":{"sceneId":"arrival","flags":[1],"dialog":null}}',
-    '{"version":1,"state":{"sceneId":"arrival","flags":[],"dialog":{"id":"arrival.intro","step":99}}}',
+    '{"version":2}',
+    '{"version":1,"state":{"sceneId":"arrival","flags":[],"dialog":null}}',
+    '{"version":2,"state":{"sceneId":"keller","flags":[],"dialog":null}}',
+    '{"version":2,"state":{"sceneId":"arrival","flags":[1],"dialog":null}}',
+    '{"version":2,"state":{"sceneId":"arrival","flags":[],"dialog":{"id":"arrival.intro","step":99}}}',
   ])('verwirft ungültige Daten: %s', (raw) => {
     expect(parseSave(raw)).toBeNull();
   });

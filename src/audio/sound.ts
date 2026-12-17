@@ -19,6 +19,7 @@ interface Engine {
   context: AudioContext;
   effects: GainNode;
   ambience: GainNode;
+  walls: BiquadFilterNode;
   noise: AudioBuffer;
   wind: { filter: BiquadFilterNode; gain: GainNode };
   howl: { filter: BiquadFilterNode; gain: GainNode };
@@ -26,8 +27,16 @@ interface Engine {
 }
 
 const WIND = { gain: 0.16, frequency: 340 };
-/** Laut genug für Handylautsprecher, die tiefe Töne kaum wiedergeben. */
-const AMBIENCE_LEVEL = 1.6;
+/**
+ * Wind und Meer je nach Ort: Lautstärke und Grenzfrequenz, Mauern schlucken die Höhen.
+ * Laut genug für Handylautsprecher, die tiefe Töne kaum wiedergeben.
+ */
+const PLACES = {
+  outdoors: { level: 1.6, cutoff: 18000, fade: 1.2 },
+  doorway: { level: 1.1, cutoff: 1800, fade: 0.5 },
+  indoors: { level: 0.9, cutoff: 420, fade: 0.06 },
+  silent: { level: 0, cutoff: 420, fade: 0.5 },
+} as const;
 
 let engine: Engine | null = null;
 let muted = false;
@@ -53,7 +62,10 @@ function createEngine(): Engine {
   effects.connect(limiter);
   const ambience = context.createGain();
   ambience.gain.value = 0;
-  ambience.connect(limiter);
+  const walls = context.createBiquadFilter();
+  walls.type = 'lowpass';
+  walls.frequency.value = PLACES.outdoors.cutoff;
+  ambience.connect(walls).connect(limiter);
 
   /** Gefiltertes Rauschen, das in der Umgebung endlos läuft. */
   const noiseBand = (type: BiquadFilterType, frequency: number, q: number, level: number) => {
@@ -93,7 +105,7 @@ function createEngine(): Engine {
   const foam = noiseBand('bandpass', 1900, 0.5, 0.012);
   sway(foam.gain.gain, 0.083, 0.01);
 
-  return { context, effects, ambience, noise, wind, howl, samples: {} };
+  return { context, effects, ambience, walls, noise, wind, howl, samples: {} };
 }
 
 function audible() {
@@ -133,11 +145,13 @@ export function startSound() {
   }
 }
 
-/** Blendet Wind und Meer ein oder aus. */
-export function setAmbience(on: boolean) {
+/** Passt Wind und Meer an den Ort an. */
+export function setAmbience(place: keyof typeof PLACES) {
   if (!engine) return;
-  const { ambience, context } = engine;
-  ambience.gain.setTargetAtTime(on ? AMBIENCE_LEVEL : 0, context.currentTime, on ? 1.2 : 0.5);
+  const { ambience, walls, context } = engine;
+  const { level, cutoff, fade } = PLACES[place];
+  ambience.gain.setTargetAtTime(level, context.currentTime, fade);
+  walls.frequency.setTargetAtTime(cutoff, context.currentTime, fade);
 }
 
 async function playSample(name: SampleName, level: number) {
@@ -193,6 +207,51 @@ export function playKnock() {
     tap.start(at, i);
     tap.stop(at + 0.08);
   }
+}
+
+/** Schwere Tür: dumpfer Schlag, Holz, danach klappert das Schloss und der Turm hallt nach. */
+export function playDoorSlam() {
+  if (!engine || !audible()) return;
+  const { context, effects, noise } = engine;
+  const start = context.currentTime + 0.02;
+
+  const boom = context.createOscillator();
+  boom.frequency.setValueAtTime(130, start);
+  boom.frequency.exponentialRampToValueAtTime(42, start + 0.25);
+  const boomGain = context.createGain();
+  boomGain.gain.setValueAtTime(1.3, start);
+  boomGain.gain.exponentialRampToValueAtTime(0.001, start + 0.7);
+  boom.connect(boomGain).connect(effects);
+  boom.start(start);
+  boom.stop(start + 0.7);
+
+  const burst = (
+    delay: number,
+    type: BiquadFilterType,
+    frequency: number,
+    q: number,
+    level: number,
+    duration: number,
+  ) => {
+    const at = start + delay;
+    const source = context.createBufferSource();
+    source.buffer = noise;
+    const filter = context.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = frequency;
+    filter.Q.value = q;
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(level, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + duration);
+    source.connect(filter).connect(gain).connect(effects);
+    source.start(at, 1 + delay);
+    source.stop(at + duration);
+  };
+  burst(0, 'lowpass', 1400, 0.5, 1.3, 0.16);
+  burst(0.01, 'bandpass', 420, 1.2, 1, 0.3);
+  burst(0.03, 'lowpass', 330, 0.7, 0.5, 1.8);
+  burst(0.09, 'bandpass', 2600, 9, 1, 0.07);
+  burst(0.17, 'bandpass', 2100, 9, 0.6, 0.09);
 }
 
 /** Starke Böe: Das Rauschen schwillt an, darüber heult es kurz auf. */

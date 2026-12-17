@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedProps,
-  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
@@ -13,66 +12,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Effect } from '../game/types';
 import { colors, STAGE } from '../theme';
-import { breeze, sinceSquall, squall, useClock, wave, type Clock } from './wind';
-
-const VIEW_BOX = `0 0 ${STAGE.width} ${STAGE.height}`;
-
-function Layer({ children }: { children: ReactNode }) {
-  return (
-    <Svg width="100%" height="100%" viewBox={VIEW_BOX} style={StyleSheet.absoluteFill}>
-      {children}
-    </Svg>
-  );
-}
-
-/** Feste Pseudozufallszahlen, damit die Druckkörnung bei jedem Rendern gleich liegt. */
-function grain(count: number) {
-  let seed = 7;
-  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  return Array.from({ length: count }, () => ({
-    x: next() * STAGE.width,
-    y: next() * STAGE.height,
-    r: 0.8 + next() * 1.6,
-    light: next() > 0.5,
-  }));
-}
-const GRAIN = grain(260);
-
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/** Legt ein Element auf einen Ausschnitt der Zeichenfläche. */
-function place({ x, y, width, height }: Box) {
-  return {
-    position: 'absolute',
-    left: `${(x / STAGE.width) * 100}%`,
-    top: `${(y / STAGE.height) * 100}%`,
-    width: `${(width / STAGE.width) * 100}%`,
-    height: `${(height / STAGE.height) * 100}%`,
-  } as const;
-}
-
-/** SVG-Ausschnitt, dessen Inhalt weiter in Koordinaten der Zeichenfläche gezeichnet wird. */
-function Cutout({ box, children }: { box: Box; children: ReactNode }) {
-  return (
-    <Svg
-      width="100%"
-      height="100%"
-      viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
-      style={styles.cutout}
-    >
-      {children}
-    </Svg>
-  );
-}
+import { Cutout, Grain, Layer, place, rooted, type Box } from './sprites';
+import { breeze, sinceSquall, squall, useClock, useOnSquall, wave, type Clock } from './wind';
 
 interface GrassProps {
   clock: Clock;
@@ -101,7 +45,7 @@ function Grass({ clock, x, y, s, fill }: GrassProps) {
   });
 
   return (
-    <Animated.View style={[place(box), styles.rooted, style]}>
+    <Animated.View style={[place(box), rooted, style]}>
       <Cutout box={box}>
         <Path
           transform={`translate(${x} ${y}) scale(${s})`}
@@ -372,7 +316,7 @@ function Wool({ clock, give, children }: { clock: Clock; give: number; children:
     return { transform: [{ skewX: `${-lean}deg` }, { scaleY: 1 + 0.012 * wave(clock.value, 8, 1) }] };
   });
   return (
-    <Animated.View style={[place(WOOL), styles.rooted, style]}>
+    <Animated.View style={[place(WOOL), rooted, style]}>
       <Cutout box={WOOL}>{children}</Cutout>
     </Animated.View>
   );
@@ -387,7 +331,7 @@ function Tuft({ clock }: { clock: Clock }) {
     return { transform: [{ skewX: `${-lean}deg` }] };
   });
   return (
-    <Animated.View style={[place(TUFT), styles.rooted, style]}>
+    <Animated.View style={[place(TUFT), rooted, style]}>
       <Cutout box={TUFT}>
         <G fill={colors.cream}>
           <Circle cx={244} cy={1032} r={19} />
@@ -572,23 +516,6 @@ const Foreground = memo(function Foreground() {
   );
 });
 
-const Grain = memo(function Grain() {
-  return (
-    <Layer>
-      {GRAIN.map((dot, i) => (
-        <Circle
-          key={i}
-          cx={dot.x}
-          cy={dot.y}
-          r={dot.r}
-          fill={dot.light ? colors.cream : colors.night}
-          opacity={0.22}
-        />
-      ))}
-    </Layer>
-  );
-});
-
 const DuneGrass = memo(function DuneGrass({ clock }: { clock: Clock }) {
   return (
     <>
@@ -658,12 +585,7 @@ export function Arrival({ effect, onSquall }: ArrivalProps) {
     }
   }, [bleat, effect, reducedMotion, shake]);
 
-  useAnimatedReaction(
-    () => squall(clock.value, 0) > 0,
-    (blowing, before) => {
-      if (blowing && before === false && onSquall) scheduleOnRN(onSquall);
-    },
-  );
+  useOnSquall(clock, onSquall);
 
   const fogStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: `${-8 + drift.value * 16}%` }],
@@ -699,9 +621,6 @@ export function Arrival({ effect, onSquall }: ArrivalProps) {
 }
 
 const styles = StyleSheet.create({
-  // Was im Wind über den Ausschnitt ragt, soll nicht abgeschnitten werden.
-  cutout: { overflow: 'visible' },
-  rooted: { transformOrigin: '50% 100%' },
   rightFeet: { transformOrigin: `${(289 / STAGE.width) * 100}% ${(1262 / STAGE.height) * 100}%` },
   leftFeet: { transformOrigin: `${(146 / STAGE.width) * 100}% ${(1262 / STAGE.height) * 100}%` },
   glint: { backgroundColor: colors.creamDim },

@@ -2,7 +2,7 @@
 
 Ein kurzes Point-and-Click-Abenteuer auf Texel als PWA. Gebaut mit Expo, React Native und `react-native-web`.
 
-Stand: Szene 1 (Ankunft) ist fertig, die drei Etagen und das Ende sind leere Platzhalter.
+Stand: Ankunft und Etage 1 sind fertig, Etage 2, Etage 3 und das Ende sind leere Platzhalter.
 
 ## Entwickeln
 
