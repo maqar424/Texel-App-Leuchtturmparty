@@ -73,4 +73,6 @@ export type GameAction =
   | { type: 'tapHotspot'; hotspotId: string }
   | { type: 'advance' }
   | { type: 'choose'; index: number }
-  | { type: 'nextScene' };
+  | { type: 'nextScene' }
+  /** Nur für das Entwicklermenü. */
+  | { type: 'jumpTo'; sceneId: SceneId };

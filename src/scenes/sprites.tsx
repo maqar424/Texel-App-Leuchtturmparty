@@ -34,6 +34,8 @@ export interface SceneProps {
   flags?: string[];
   /** Wird gerufen, sobald eine starke Böe ins Bild zieht. */
   onSquall?: () => void;
+  /** Wird gerufen, sobald eine Ratte losläuft. */
+  onRat?: (seconds: number) => void;
 }
 
 export interface Box {

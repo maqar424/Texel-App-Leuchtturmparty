@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
+import { version } from '../package.json';
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const panel = (page: Page) => page.getByTestId('text-panel');
 
@@ -33,10 +35,10 @@ for (const choice of ['Joint anbieten', 'Lieber selbst ziehen']) {
     await startAndFinishIntro(page);
 
     await button(page, 'Tür des Leuchtturms').click();
-    await expect(panel(page)).toContainText('was das Schaf von mir will');
+    await expect(panel(page)).toContainText('was Bockhard von mir will');
     await panel(page).click();
 
-    await button(page, 'Schaf').click();
+    await button(page, 'Bockhard das Schaf').click();
     await readUntil(page, 'Joint anbieten');
     await button(page, choice).click();
     await readUntil(page, 'Määäääh.');
@@ -116,9 +118,25 @@ test('Das Getränk wirkt bis zum Neustart, auch nach dem Neuladen', async ({ pag
   await expect(page.getByTestId('dizzy')).toHaveCount(0);
 });
 
+test('Version und Sprungmenü', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText(`Version ${version}`)).toBeVisible();
+  for (const [entry, text] of [
+    ['2 · Etage 1: Eingangsbereich', 'Drei Seefahrer'],
+    ['1 · Ankunft am Leuchtturm', 'Texel, letztes Licht.'],
+  ]) {
+    await button(page, 'Entwicklermenü').click();
+    await button(page, entry).click();
+    await expect(panel(page)).toContainText(text);
+  }
+  await button(page, 'Entwicklermenü').click();
+  await button(page, '4 · Etage 3').click();
+  await expect(page.getByRole('heading', { name: 'Etage 3' })).toBeVisible();
+});
+
 test('Neuladen mitten im Spiel behält den Stand', async ({ page }) => {
   await startAndFinishIntro(page);
-  await button(page, 'Schaf').click();
+  await button(page, 'Bockhard das Schaf').click();
   await readUntil(page, 'Joint anbieten');
   await page.reload();
   await button(page, 'Weiterspielen').click();

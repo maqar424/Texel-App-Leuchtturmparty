@@ -23,6 +23,10 @@ npm run typecheck
 
 Die Aufnahmen sind gemeinfrei (Public Domain) und stammen von Wikimedia Commons, zugeschnitten und gefiltert: [Sheep bleating](https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg) von earthcalling, [Door handle creaking](https://commons.wikimedia.org/wiki/File:Door_handle_creaking.ogg) von stephan.
 
+**Version:** steht auf dem Startbildschirm. Vor jedem Einspielen in `app.json` und `package.json` gleich erhöhen.
+
+**Entwicklermenü:** Der Knopf „DEV“ springt zu jeder Szene. Vorübergehend, abschalten mit `DEV_TOOLS` in `src/dev.ts`.
+
 Passen alte Spielstände nach einer Änderung nicht mehr, `VERSION` in `src/game/storage.ts` erhöhen.
 
 ## Auf dem Server betreiben

@@ -410,6 +410,42 @@ export function playSteps(times: number[]) {
   });
 }
 
+/** Trippelnde Krallen auf Holz, manchmal ein Fiepen. */
+export function playRat(seconds: number) {
+  if (!engine || !audible()) return;
+  const { context, effects, noise } = engine;
+  const start = context.currentTime;
+  for (let time = 0.15; time < seconds - 0.15; time += 0.055 + Math.random() * 0.05) {
+    const at = start + time;
+    const claw = context.createBufferSource();
+    claw.buffer = noise;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 2600 + Math.random() * 1600;
+    filter.Q.value = 3;
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0.16 * Math.sin((Math.PI * time) / seconds), at);
+    gain.gain.exponentialRampToValueAtTime(0.0005, at + 0.025);
+    claw.connect(filter).connect(gain).connect(effects);
+    claw.start(at, Math.random() * 4);
+    claw.stop(at + 0.03);
+  }
+  if (Math.random() < 0.5) {
+    const at = start + seconds * (0.3 + Math.random() * 0.4);
+    const squeak = context.createOscillator();
+    squeak.frequency.setValueAtTime(2900, at);
+    squeak.frequency.linearRampToValueAtTime(3700, at + 0.05);
+    squeak.frequency.linearRampToValueAtTime(2700, at + 0.12);
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(0.05, at + 0.02);
+    gain.gain.linearRampToValueAtTime(0, at + 0.12);
+    squeak.connect(gain).connect(effects);
+    squeak.start(at);
+    squeak.stop(at + 0.13);
+  }
+}
+
 /** Starke Böe: Das Rauschen schwillt an, darüber heult es kurz auf. */
 export function playSquall() {
   if (!engine || !audible()) return;

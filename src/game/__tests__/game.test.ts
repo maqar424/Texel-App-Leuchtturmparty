@@ -1,6 +1,9 @@
-import { CHAIR_EMPTY, RADIO_ON, story } from '../../content/story';
+import { CHAIR_EMPTY, DRANK, RADIO_ON, story } from '../../content/story';
 import { STAGE } from '../../theme';
 import { currentStep, newGame, reducer } from '../reducer';
+import { createRatRun, LANES, OFFSTAGE } from '../../scenes/ratRun';
+import app from '../../../app.json';
+import { version } from '../../../package.json';
 import { parseSave, serializeSave } from '../storage';
 import type { GameState } from '../types';
 
@@ -85,6 +88,41 @@ describe('Etage 1', () => {
     expect(seen[0]).toEqual([]);
     expect(s.flags).toEqual([RADIO_ON, CHAIR_EMPTY]);
   });
+});
+
+describe('Entwicklermenü', () => {
+  it('behält Erlebtes beim Sprung nach vorn und beginnt rückwärts frisch', () => {
+    const drunk: GameState = { sceneId: 'floor1', flags: [DRANK], dialog: null };
+    expect(reducer(drunk, { type: 'jumpTo', sceneId: 'floor3' }).flags).toEqual([DRANK]);
+    expect(reducer(drunk, { type: 'jumpTo', sceneId: 'floor1' })).toEqual({
+      sceneId: 'floor1',
+      flags: [],
+      dialog: { id: 'floor1.intro', step: 0 },
+    });
+  });
+});
+
+describe('Ratte', () => {
+  it('läuft jedes Mal anders, beginnt und endet aber außerhalb des Bildes', () => {
+    const runs = Array.from({ length: 500 }, () => createRatRun());
+    for (const { points, inFront, seconds } of runs) {
+      for (const { x } of [points[0], points.at(-1)!]) {
+        expect([-OFFSTAGE, 900 + OFFSTAGE]).toContain(Math.round(x));
+      }
+      const lane = inFront ? LANES.front : LANES.back;
+      points.forEach(({ y, at }, i) => {
+        expect(y).toBeGreaterThanOrEqual(lane.from);
+        expect(y).toBeLessThanOrEqual(lane.to);
+        if (i > 0) expect(at).toBeGreaterThan(points[i - 1].at);
+      });
+      expect(seconds).toBeLessThan(9);
+    }
+    expect(new Set(runs.map((run) => JSON.stringify(run))).size).toBe(500);
+  });
+});
+
+it('Version in app.json und package.json stimmt überein', () => {
+  expect(app.expo.version).toBe(version);
 });
 
 describe('Hotspots', () => {

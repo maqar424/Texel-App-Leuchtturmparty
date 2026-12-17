@@ -17,7 +17,7 @@ const SPEAKER_NAMES: Record<Speaker, string | null> = {
   narrator: null,
   thought: 'Du denkst',
   player: 'Du',
-  sheep: 'Schaf',
+  sheep: 'Bockhard das Schaf',
   captain: 'Kapitän',
 };
 

@@ -8,8 +8,10 @@ import { useEffect, useReducer, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { loadMuted, startSound } from './src/audio/sound';
+import { DevMenu } from './src/components/DevMenu';
 import { SceneView } from './src/components/SceneView';
 import { TitleScreen } from './src/components/TitleScreen';
+import { DEV_TOOLS } from './src/dev';
 import { newGame, reducer } from './src/game/reducer';
 import { loadGame, saveGame } from './src/game/storage';
 import type { GameState } from './src/game/types';
@@ -61,6 +63,15 @@ export default function App() {
             }
           />
         ))}
+      {ready && DEV_TOOLS && (
+        <DevMenu
+          onJump={(sceneId) => {
+            startSound();
+            dispatch({ type: 'jumpTo', sceneId });
+            setPlaying(true);
+          }}
+        />
+      )}
     </View>
   );
 }

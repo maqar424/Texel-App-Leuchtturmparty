@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
@@ -16,6 +16,7 @@ import { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 import { CHAIR_EMPTY, CLIMB_MS, DRANK, RADIO_ON } from '../content/story';
 import type { Effect } from '../game/types';
 import { colors } from '../theme';
+import { createRatRun, nextRatDelay, type RatRun } from './ratRun';
 import { Cutout, Grain, Layer, place, rooted, type SceneProps } from './sprites';
 import { squall, useClock, useOnSquall, wave, type Clock } from './wind';
 
@@ -212,6 +213,41 @@ const LimpBalloon = memo(function LimpBalloon({ clock, jolt }: MotionProps) {
   );
 });
 
+/** Aussetzer der Lampe, in Sekunden ab Beginn der Schleife. Bewusst unregelmäßig. */
+const OUTAGES = [8, 21, 46, 59, 83, 101];
+/** Verlauf eines Aussetzers: Zeitpunkt und Dunkelheit. Selten genug, um nicht zu blitzen. */
+const OUTAGE = [
+  [0, 0],
+  [0.06, 0.8],
+  [0.3, 0.15],
+  [0.5, 0.25],
+  [0.62, 1],
+  [1.25, 1],
+  [1.4, 0.3],
+  [1.9, 0],
+];
+
+/** Wie dunkel es gerade ist, weil die Lampe aussetzt: 0 bis 1. */
+function outage(clock: number) {
+  'worklet';
+  const now = clock * 24;
+  for (const start of OUTAGES) {
+    const t = now - start;
+    for (let i = 1; i < OUTAGE.length; i++) {
+      const [from, before] = OUTAGE[i - 1];
+      const [to, after] = OUTAGE[i];
+      if (t >= from && t < to) return before + ((after - before) * (t - from)) / (to - from);
+    }
+  }
+  return 0;
+}
+
+/** Legt sich über den Raum, während die Lampe aussetzt. */
+const Darkness = memo(function Darkness({ clock }: { clock: Clock }) {
+  const style = useAnimatedStyle(() => ({ opacity: 0.62 * outage(clock.value) }));
+  return <Animated.View style={[StyleSheet.absoluteFill, styles.darkness, style]} />;
+});
+
 const LAMP = { x: 390, y: 100, width: 120, height: 270 };
 
 const Lamp = memo(function Lamp({ clock, jolt }: MotionProps) {
@@ -227,7 +263,7 @@ const Lamp = memo(function Lamp({ clock, jolt }: MotionProps) {
     ],
   }));
   const flicker = useAnimatedStyle(() => ({
-    opacity: 0.82 + 0.1 * wave(clock.value, 37) * wave(clock.value, 11) - 0.5 * jolt.value,
+    opacity: 0.82 + 0.1 * wave(clock.value, 37) * wave(clock.value, 11) - 0.5 * jolt.value - 0.8 * outage(clock.value),
   }));
   return (
     <Animated.View style={[place(LAMP), styles.hanging, swing]}>
@@ -631,6 +667,105 @@ const Drink = memo(function Drink({ clock, empty }: { clock: Clock; empty: boole
   );
 });
 
+const RAT = { x: -75, y: -55, width: 150, height: 60 };
+
+/** Läuft einen gewürfelten Weg ab. Ist um die Pfoten bei 0/0 gezeichnet, Blick nach rechts. */
+const Rat = memo(function Rat({ run, time }: { run: RatRun; time: SharedValue<number> }) {
+  const { points } = run;
+  const style = useAnimatedStyle(() => {
+    const t = time.value;
+    let i = 1;
+    while (i < points.length - 1 && points[i].at < t) i++;
+    const from = points[i - 1];
+    const to = points[i];
+    const part = Math.min(1, Math.max(0, (t - from.at) / (to.at - from.at)));
+    const running = from.x !== to.x;
+    // In der Pause schaut sie weiter in die Richtung, aus der sie nicht kam.
+    const heading = running ? to.x - from.x : from.x - points[Math.max(0, i - 2)].x;
+    const x = from.x + (to.x - from.x) * part;
+    const y = from.y + (to.y - from.y) * part;
+    const size = 0.95 + ((y - 1100) / 325) * 0.6;
+    const hop = running ? 5 * Math.abs(Math.sin(t * 22)) : 0;
+    return {
+      transform: [
+        { translateX: `${(x / RAT.width) * 100}%` },
+        { translateY: `${((y - hop) / RAT.height) * 100}%` },
+        { scaleX: heading < 0 ? -size : size },
+        { scaleY: size * (running ? 1 : 1 + 0.06 * Math.sin(t * 26)) },
+        { rotate: running ? `${4 * Math.sin(t * 22)}deg` : '-5deg' },
+      ],
+    };
+  });
+  const tail = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${9 * Math.sin(time.value * 13)}deg` }],
+  }));
+  const frontLegs = useAnimatedStyle(() => ({
+    transform: [{ translateX: `${4 * Math.sin(time.value * 34)}%` }],
+  }));
+  const backLegs = useAnimatedStyle(() => ({
+    transform: [{ translateX: `${-4 * Math.sin(time.value * 34)}%` }],
+  }));
+  return (
+    <Animated.View testID="rat" style={[place(RAT), styles.rat, style]}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.tail, tail]}>
+        <Cutout box={RAT}>
+          <Path d="M-30 -14 Q-50 -4 -62 -16 T-92 -14" stroke="#8F7F78" strokeWidth={4} strokeLinecap="round" fill="none" />
+        </Cutout>
+      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, backLegs]}>
+        <Cutout box={RAT}>
+          <Path d="M-20 -10 L-24 0 H-14 M14 -10 L10 0 H20" stroke="#8F7F78" strokeWidth={4} fill="none" />
+        </Cutout>
+      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, frontLegs]}>
+        <Cutout box={RAT}>
+          <Path d="M-12 -10 L-14 0 H-4 M22 -10 L20 0 H30" stroke="#8F7F78" strokeWidth={4} fill="none" />
+        </Cutout>
+      </Animated.View>
+      <Cutout box={RAT}>
+        <Path d="M-36 -12 Q-34 -38 -6 -38 Q14 -38 28 -32 Q46 -28 58 -14 Q56 -8 42 -8 H-30 Q-36 -8 -36 -12 Z" fill="#0B0F12" stroke="#57534F" strokeWidth={2} />
+        <Path d="M-30 -24 Q-22 -36 -4 -36 Q12 -36 26 -30 Q6 -30 -8 -26 Q-20 -24 -30 -24 Z" fill="#6B6661" />
+        <Circle cx={26} cy={-33} r={8} fill="#6B6661" />
+        <Circle cx={26} cy={-33} r={4} fill="#8F7F78" />
+        <Circle cx={42} cy={-21} r={2.6} fill={LIGHT} />
+        <Circle cx={58} cy={-13} r={3} fill="#8F7F78" />
+      </Cutout>
+    </Animated.View>
+  );
+});
+
+/** Schickt in unregelmäßigen Abständen eine Ratte los. */
+function useRat(onRat?: (seconds: number) => void) {
+  const reducedMotion = useReducedMotion();
+  const [run, setRun] = useState<RatRun | null>(null);
+  const time = useSharedValue(0);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const wait = () => {
+      timer = setTimeout(() => {
+        const next = createRatRun();
+        time.value = 0;
+        time.value = withTiming(next.seconds, {
+          duration: next.seconds * 1000,
+          easing: Easing.linear,
+        });
+        setRun(next);
+        onRat?.(next.seconds);
+        timer = setTimeout(() => {
+          setRun(null);
+          wait();
+        }, next.seconds * 1000);
+      }, nextRatDelay() * 1000);
+    };
+    wait();
+    return () => clearTimeout(timer);
+  }, [onRat, reducedMotion, time]);
+
+  return { run, time };
+}
+
 const DUST = Array.from({ length: 26 }, (_, i) => ({
   x: 60 + ((i * 277) % 780),
   y: 170 + ((i * 131) % 240),
@@ -664,13 +799,15 @@ const Shade = memo(function Shade() {
 });
 
 /** Etage 1: Eingangsbereich. Solange `effect` auf `doorOpen` steht, ist die Tür noch offen. */
-export function Entrance({ effect, flags, onSquall }: SceneProps) {
+export function Entrance({ effect, flags, onSquall, onRat }: SceneProps) {
   const reducedMotion = useReducedMotion();
   const clock = useClock();
   const jolt = useSharedValue(0);
   const dust = useSharedValue(0);
 
   useOnSquall(clock, onSquall);
+  const { run, time } = useRat(onRat);
+  const rat = run && <Rat run={run} time={time} />;
 
   // Der Merker steht schon, während er noch geht.
   const wallSailor = !flags?.includes(CHAIR_EMPTY) || (effect === 'climb' && !reducedMotion);
@@ -707,10 +844,13 @@ export function Entrance({ effect, flags, onSquall }: SceneProps) {
       <Balloon clock={clock} jolt={jolt} />
       <SailorStairs clock={clock} />
       <Lamp clock={clock} jolt={jolt} />
+      {run && !run.inFront && rat}
       <Captain clock={clock} />
       <Table />
       <LimpBalloon clock={clock} jolt={jolt} />
       <Drink clock={clock} empty={effect === 'drink' || !!flags?.includes(DRANK)} />
+      {run?.inFront && rat}
+      <Darkness clock={clock} />
       <Dust fall={dust} />
       <Shade />
       <Grain />
@@ -721,5 +861,9 @@ export function Entrance({ effect, flags, onSquall }: SceneProps) {
 const styles = StyleSheet.create({
   // Schulter innerhalb von ARM
   shoulder: { transformOrigin: `${(16 / 84) * 100}% ${(132 / 136) * 100}%` },
+  darkness: { backgroundColor: colors.night, pointerEvents: 'none' },
+  // Pfoten als Drehpunkt; die Ausgangslage ist der Nullpunkt der Szene.
+  rat: { transformOrigin: `50% ${(55 / 60) * 100}%` },
+  tail: { transformOrigin: `${(45 / 150) * 100}% ${(41 / 60) * 100}%` },
   hanging: { transformOrigin: '50% 0%' },
 });

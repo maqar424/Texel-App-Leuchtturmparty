@@ -25,7 +25,7 @@ export const story: Story = {
       hotspots: [
         {
           id: 'sheep',
-          label: 'Schaf',
+          label: 'Bockhard das Schaf',
           rect: { x: 50, y: 985, width: 310, height: 290 },
           dialogs: [
             { requires: SHEEP_DONE, dialog: 'arrival.sheep.after' },
@@ -183,13 +183,13 @@ export const story: Story = {
     },
     'arrival.sheep.after': {
       steps: [
-        { speaker: 'narrator', text: 'Das Schaf hat alles gesagt, was es sagen wollte.' },
+        { speaker: 'narrator', text: 'Bockhard hat alles gesagt, was er sagen wollte.' },
       ],
     },
 
     'arrival.door.locked': {
       steps: [
-        { speaker: 'thought', text: 'Gleich. Erst mal klären, was das Schaf von mir will.' },
+        { speaker: 'thought', text: 'Gleich. Erst mal klären, was Bockhard von mir will.' },
       ],
     },
     'arrival.door': {

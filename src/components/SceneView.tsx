@@ -9,6 +9,7 @@ import {
   playDrink,
   playKnock,
   playLongBleat,
+  playRat,
   playSquall,
   playSteps,
   setAmbience,
@@ -153,7 +154,7 @@ export function SceneView({ state, dispatch }: Props) {
             />
           ) : (
             <>
-              {Illustration && <Illustration effect={effect} flags={state.flags} onSquall={playSquall} />}
+              {Illustration && <Illustration effect={effect} flags={state.flags} onSquall={playSquall} onRat={playRat} />}
               {current ? (
                 // Auch ein Tippen in die Szene blättert weiter.
                 <Pressable

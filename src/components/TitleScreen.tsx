@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Arrival } from '../scenes/Arrival';
 import { colors, fonts } from '../theme';
+import { VERSION } from '../version';
 import { PosterButton } from './PosterButton';
 import { Stage, useStageSize } from './Stage';
 
@@ -24,6 +25,7 @@ export function TitleScreen({ onNewGame, onContinue }: Props) {
             onPress={onNewGame}
           />
           <Text style={styles.notice}>Ab 18. Enthält Horror und Drogenkonsum.</Text>
+          <Text style={styles.version}>{`Version ${VERSION}`}</Text>
         </View>
       }
     >
@@ -43,6 +45,12 @@ const styles = StyleSheet.create({
   title: { color: colors.cream, fontFamily: fonts.title },
   subtitle: { color: colors.lure, fontFamily: fonts.bodyBold, fontSize: 18 },
   footer: { padding: 20, gap: 12, backgroundColor: colors.night },
+  version: {
+    color: colors.creamDim,
+    fontFamily: fonts.body,
+    fontSize: 13,
+    textAlign: 'center',
+  },
   notice: {
     color: colors.creamDim,
     fontFamily: fonts.body,

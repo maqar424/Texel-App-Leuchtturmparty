@@ -64,6 +64,13 @@ export function reducer(state: GameState, action: GameAction): GameState {
       return choice.dialog ? openStep(state, choice.dialog, 0) : { ...state, dialog: null };
     }
 
+    case 'jumpTo': {
+      // Vorwärts bleibt alles Erlebte erhalten, rückwärts beginnt die Szene frisch.
+      const order = Object.keys(story.scenes);
+      const forward = order.indexOf(action.sceneId) > order.indexOf(state.sceneId);
+      return enterScene(action.sceneId, forward ? state.flags : []);
+    }
+
     case 'nextScene': {
       const scene = story.scenes[state.sceneId];
       return scene.kind === 'empty' && scene.next ? enterScene(scene.next, state.flags) : state;
