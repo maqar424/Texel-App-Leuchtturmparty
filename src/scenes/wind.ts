@@ -8,10 +8,13 @@ import {
   type SharedValue,
 } from 'react-native-reanimated';
 
-/** Länge der Schleife. Alle Bewegungen gehen darin ganzzahlig auf, damit sie nahtlos bleibt. */
-const LOOP_SECONDS = 24;
+/** Periode der ruhigen Bewegungen. Sie gehen darin ganzzahlig auf, damit alles nahtlos bleibt. */
+const PERIOD_SECONDS = 24;
+/** So viele Perioden dauert es, bis sich auch die starken Böen wiederholen. */
+const PERIODS = 5;
+const LOOP_SECONDS = PERIOD_SECONDS * PERIODS;
 
-/** Läuft endlos linear von 0 bis 1. Bleibt bei „Bewegung reduzieren“ auf 0 stehen. */
+/** Läuft endlos linear von 0 bis `PERIODS`. Bleibt bei „Bewegung reduzieren“ auf 0 stehen. */
 export type Clock = SharedValue<number>;
 
 export function useClock(): Clock {
@@ -21,7 +24,7 @@ export function useClock(): Clock {
   useEffect(() => {
     if (reducedMotion) return;
     clock.value = withRepeat(
-      withTiming(1, { duration: LOOP_SECONDS * 1000, easing: Easing.linear }),
+      withTiming(PERIODS, { duration: LOOP_SECONDS * 1000, easing: Easing.linear }),
       -1,
     );
   }, [clock, reducedMotion]);
@@ -29,29 +32,56 @@ export function useClock(): Clock {
   return clock;
 }
 
-/** Sinus mit `cycles` Schwingungen je Schleife. `cycles` muss ganzzahlig sein. */
+/** Sinus mit `cycles` Schwingungen je Periode. `cycles` muss ganzzahlig sein. */
 export function wave(clock: number, cycles: number, phase = 0) {
   'worklet';
   return Math.sin(clock * cycles * 2 * Math.PI + phase);
 }
 
-/** Böen: Zeitpunkt und Dauer in Sekunden, Stärke von 0 bis 1. */
-const GUSTS = [
-  { at: 4, width: 1.5, strength: 0.75 },
-  { at: 10.5, width: 2.1, strength: 1 },
-  { at: 14, width: 1.1, strength: 0.5 },
-  { at: 19.5, width: 1.7, strength: 0.85 },
+/** Leichte Brisen: Zeitpunkt und Dauer in Sekunden, Stärke von 0 bis 1. */
+const BREEZES = [
+  { at: 4, width: 1.5, strength: 0.4 },
+  { at: 10.5, width: 2.1, strength: 0.55 },
+  { at: 14, width: 1.1, strength: 0.3 },
+  { at: 19.5, width: 1.7, strength: 0.45 },
 ];
 
-/** Windstärke an der Stelle `x`. Böen ziehen in gut zwei Sekunden von links nach rechts durch. */
-export function gust(clock: number, x: number) {
+/** Leichter Wind an der Stelle `x`. Zieht in gut zwei Sekunden von links nach rechts durch. */
+export function breeze(clock: number, x: number) {
   'worklet';
-  const now = clock * LOOP_SECONDS - x / 400;
+  const now = clock * PERIOD_SECONDS - x / 400;
   let sum = 0;
-  for (const { at, width, strength } of GUSTS) {
-    let distance = Math.abs(now - at) % LOOP_SECONDS;
-    distance = Math.min(distance, LOOP_SECONDS - distance);
+  for (const { at, width, strength } of BREEZES) {
+    let distance = Math.abs(now - at) % PERIOD_SECONDS;
+    distance = Math.min(distance, PERIOD_SECONDS - distance);
     sum += strength * Math.exp(-((distance / width) ** 2));
   }
   return sum;
+}
+
+/**
+ * Starke Böen, in Sekunden ab Beginn der Schleife. Abstände unregelmäßig zwischen 12 und 26
+ * Sekunden, auch über das Schleifenende hinweg.
+ */
+const SQUALLS = [10, 26, 52, 64, 90, 108];
+
+/** Sekunden, seit die nächstgelegene starke Böe die Stelle `x` erreicht hat. Vorher negativ. */
+export function sinceSquall(clock: number, x: number) {
+  'worklet';
+  const now = clock * PERIOD_SECONDS - x / 700;
+  let nearest = -LOOP_SECONDS;
+  for (const at of SQUALLS) {
+    if (Math.abs(now - at) < Math.abs(nearest)) nearest = now - at;
+  }
+  return nearest;
+}
+
+/** Stärke der starken Böe an der Stelle `x`: schwillt schnell an, hält kurz, flaut ab. */
+export function squall(clock: number, x: number) {
+  'worklet';
+  const t = sinceSquall(clock, x);
+  if (t < -0.5 || t > 4) return 0;
+  if (t < 0.4) return Math.sin(((t + 0.5) / 0.9) * (Math.PI / 2)) ** 2;
+  if (t < 1.8) return 1;
+  return Math.cos(((t - 1.8) / 2.2) * (Math.PI / 2)) ** 2;
 }

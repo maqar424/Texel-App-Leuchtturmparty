@@ -2,6 +2,7 @@ import { memo, useEffect, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
+  useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
@@ -14,7 +15,7 @@ import Svg, { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 
 import type { Effect } from '../game/types';
 import { colors, STAGE } from '../theme';
-import { gust, useClock, wave, type Clock } from './wind';
+import { breeze, sinceSquall, squall, useClock, wave, type Clock } from './wind';
 
 const VIEW_BOX = `0 0 ${STAGE.width} ${STAGE.height}`;
 
@@ -84,11 +85,16 @@ function Grass({ clock, x, y, s, fill }: GrassProps) {
 
   // Geschert statt gedreht: Die Halme neigen sich, der Fuß bleibt fest im Boden.
   const style = useAnimatedStyle(() => {
-    const wind = gust(clock.value, x);
+    const light = breeze(clock.value, x);
+    const strong = squall(clock.value, x);
     const idle = 2 * wave(clock.value, 7, x);
-    const flutter = wind * 5 * wave(clock.value, 31, x);
+    const lean = 20 * light + 30 * strong;
+    const flutter = light * 5 * wave(clock.value, 31, x) + strong * 10 * wave(clock.value, 71, x);
     return {
-      transform: [{ skewX: `${-(idle + 20 * wind + flutter)}deg` }, { scaleY: 1 - 0.07 * wind }],
+      transform: [
+        { skewX: `${-(idle + lean + flutter)}deg` },
+        { scaleY: 1 - 0.07 * light - 0.16 * strong },
+      ],
     };
   });
 
@@ -356,46 +362,10 @@ const Dunes = memo(function Dunes({ doorOpen }: { doorOpen: boolean }) {
 
 const WOOL = { x: 50, y: 985, width: 320, height: 250 };
 
-/** Lose Locken: Sitz auf einem Wollbausch (Mitte, Radius), Richtung in Grad, Größe. */
-const LOCKS = [
-  { cx: 130, cy: 1126, r: 44, angle: -78, s: 0.8 },
-  { cx: 130, cy: 1126, r: 44, angle: -38, s: 0.9 },
-  { cx: 172, cy: 1100, r: 48, angle: -48, s: 0.85 },
-  { cx: 172, cy: 1100, r: 48, angle: -14, s: 0.95 },
-  { cx: 226, cy: 1096, r: 50, angle: -22, s: 0.8 },
-  { cx: 118, cy: 1150, r: 48, angle: -95, s: 0.9, dim: true },
-  { cx: 118, cy: 1150, r: 48, angle: -128, s: 0.8, dim: true },
-  { cx: 300, cy: 1146, r: 42, angle: 70, s: 0.9, dim: true },
-  { cx: 300, cy: 1146, r: 42, angle: 106, s: 0.85, dim: true },
-].map(({ cx, cy, r, ...lock }) => {
-  // Der Ansatz steckt in der Wolle, damit beim Wehen keine Lücke entsteht.
-  const radians = (lock.angle * Math.PI) / 180;
-  return { ...lock, x: cx + (r - 15) * Math.sin(radians), y: cy - (r - 15) * Math.cos(radians) };
-});
-
-function Lock({ clock, x, y, angle, s, dim }: { clock: Clock } & (typeof LOCKS)[number]) {
-  const box = { x: x - 20 * s, y: y - 36 * s, width: 40 * s, height: 36 * s };
-  const style = useAnimatedStyle(() => {
-    const wind = gust(clock.value, x);
-    const sway = 4 * wave(clock.value, 9, x) + wind * (24 + 9 * wave(clock.value, 37, x + y));
-    return { transform: [{ rotate: `${angle + sway}deg` }, { scaleY: 1 + 0.2 * wind }] };
-  });
-  return (
-    <Animated.View style={[place(box), styles.rooted, style]}>
-      <Cutout box={{ x: -20, y: -36, width: 40, height: 36 }}>
-        <Path
-          d="M-13 0 Q-16 -24 6 -35 Q3 -27 9 -20 Q14 -12 13 0 Z"
-          fill={dim ? colors.creamDim : colors.cream}
-        />
-      </Cutout>
-    </Animated.View>
-  );
-}
-
 /** Wolle, die sich im Wind neigt. `give` ist die Nachgiebigkeit in Grad. */
 function Wool({ clock, give, children }: { clock: Clock; give: number; children: ReactNode }) {
   const style = useAnimatedStyle(() => {
-    const wind = gust(clock.value, 200);
+    const wind = breeze(clock.value, 200) + squall(clock.value, 200);
     const lean = give * (0.15 * wave(clock.value, 8) + wind * (1 + 0.35 * wave(clock.value, 33, give)));
     return { transform: [{ skewX: `${-lean}deg` }, { scaleY: 1 + 0.012 * wave(clock.value, 8, 1) }] };
   });
@@ -410,7 +380,7 @@ const TUFT = { x: 215, y: 990, width: 105, height: 62 };
 
 function Tuft({ clock }: { clock: Clock }) {
   const style = useAnimatedStyle(() => {
-    const wind = gust(clock.value, 267);
+    const wind = breeze(clock.value, 267) + squall(clock.value, 267);
     const lean = 1.5 * wave(clock.value, 8, 2) + wind * (14 + 5 * wave(clock.value, 35));
     return { transform: [{ skewX: `${-lean}deg` }] };
   });
@@ -427,64 +397,153 @@ function Tuft({ clock }: { clock: Clock }) {
   );
 }
 
+/** Neigung des Schafs in Grad, `t` Sekunden nachdem die Böe es trifft. Positiv kippt nach rechts. */
+function staggerAngle(t: number) {
+  'worklet';
+  const TILT = 24;
+  if (t < 0 || t > 5) return 0;
+  // Die Böe hebt es an, …
+  if (t < 0.8) return TILT * Math.sin((t / 0.8) * (Math.PI / 2));
+  // … es balanciert auf zwei Beinen, …
+  if (t < 2) return TILT + 4 * Math.sin(((t - 0.8) / 1.2) * 4 * Math.PI);
+  // … plumpst zurück und schaukelt aus.
+  return TILT * Math.cos((t - 2) * 4.5) * Math.exp(-(t - 2) * 1.7) * (1 - (t - 2) / 3);
+}
+
+/** Lässt das Schaf bei starken Böen fast umfallen. */
+function Stagger({ clock, children }: { clock: Clock; children: ReactNode }) {
+  const angle = useDerivedValue(() => staggerAngle(sinceSquall(clock.value, 215)));
+  // Je nach Richtung steht es auf den rechten oder den linken Füßen.
+  const onRightFeet = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${Math.max(0, angle.value)}deg` }],
+  }));
+  const onLeftFeet = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${Math.min(0, angle.value)}deg` }],
+  }));
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, styles.rightFeet, onRightFeet]}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.leftFeet, onLeftFeet]}>
+        {children}
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
 const Sheep = memo(function Sheep({ clock }: { clock: Clock }) {
   return (
     <>
       <Layer>
         <Ellipse cx={215} cy={1262} rx={130} ry={14} fill={colors.night} opacity={0.55} />
-        <G fill={colors.night}>
-          <Rect x={138} y={1190} width={17} height={72} />
-          <Rect x={172} y={1196} width={17} height={68} />
-          <Rect x={248} y={1196} width={17} height={68} />
-          <Rect x={280} y={1190} width={17} height={72} />
-        </G>
       </Layer>
-      {LOCKS.map((lock, i) => (
-        <Lock key={i} clock={clock} {...lock} />
-      ))}
-      {/* Wolle: erst Schatten, dann Licht */}
-      <Wool clock={clock} give={1.5}>
-        <G fill={colors.creamDim}>
-          <Circle cx={118} cy={1150} r={48} />
-          <Circle cx={158} cy={1180} r={46} />
-          <Circle cx={216} cy={1186} r={48} />
-          <Circle cx={272} cy={1176} r={44} />
-          <Circle cx={300} cy={1146} r={42} />
-        </G>
-      </Wool>
-      <Wool clock={clock} give={3.5}>
-        <G fill={colors.cream}>
-          <Circle cx={130} cy={1126} r={44} />
-          <Circle cx={172} cy={1100} r={48} />
-          <Circle cx={226} cy={1096} r={50} />
-          <Circle cx={276} cy={1116} r={44} />
-          <Ellipse cx={204} cy={1128} rx={108} ry={42} />
-        </G>
-      </Wool>
-      <Layer>
-        {/* Kopf: frontal, schaut heraus */}
-        <G fill={colors.night}>
-          <Path d="M226 1052 Q206 1038 182 1054 Q200 1076 230 1072 Z" />
-          <Path d="M308 1052 Q328 1038 352 1054 Q334 1076 304 1072 Z" />
-          <Path d="M228 1040 Q267 1014 306 1040 Q314 1096 290 1138 Q267 1156 244 1138 Q220 1096 228 1040 Z" />
-        </G>
-        <G fill={colors.lure}>
-          <Ellipse cx={248} cy={1076} rx={11} ry={9} />
-          <Ellipse cx={286} cy={1076} rx={11} ry={9} />
-        </G>
-        <G fill={colors.night}>
-          <Rect x={240} y={1073} width={16} height={5} />
-          <Rect x={278} y={1073} width={16} height={5} />
-        </G>
-        <Path
-          d="M258 1120 L267 1128 L276 1120 M267 1128 V1136"
-          stroke={colors.creamDim}
-          strokeWidth={4}
-          fill="none"
-        />
-      </Layer>
-      <Tuft clock={clock} />
+      <Stagger clock={clock}>
+        <Layer>
+          <G fill={colors.night}>
+            <Rect x={138} y={1190} width={17} height={72} />
+            <Rect x={172} y={1196} width={17} height={68} />
+            <Rect x={248} y={1196} width={17} height={68} />
+            <Rect x={280} y={1190} width={17} height={72} />
+          </G>
+        </Layer>
+        {/* Wolle: erst Schatten, dann Licht */}
+        <Wool clock={clock} give={1.5}>
+          <G fill={colors.creamDim}>
+            <Circle cx={118} cy={1150} r={48} />
+            <Circle cx={158} cy={1180} r={46} />
+            <Circle cx={216} cy={1186} r={48} />
+            <Circle cx={272} cy={1176} r={44} />
+            <Circle cx={300} cy={1146} r={42} />
+          </G>
+        </Wool>
+        <Wool clock={clock} give={3.5}>
+          <G fill={colors.cream}>
+            <Circle cx={130} cy={1126} r={44} />
+            <Circle cx={172} cy={1100} r={48} />
+            <Circle cx={226} cy={1096} r={50} />
+            <Circle cx={276} cy={1116} r={44} />
+            <Ellipse cx={204} cy={1128} rx={108} ry={42} />
+          </G>
+        </Wool>
+        <Layer>
+          {/* Kopf: frontal, schaut heraus */}
+          <G fill={colors.night}>
+            <Path d="M226 1052 Q206 1038 182 1054 Q200 1076 230 1072 Z" />
+            <Path d="M308 1052 Q328 1038 352 1054 Q334 1076 304 1072 Z" />
+            <Path d="M228 1040 Q267 1014 306 1040 Q314 1096 290 1138 Q267 1156 244 1138 Q220 1096 228 1040 Z" />
+          </G>
+          <G fill={colors.lure}>
+            <Ellipse cx={248} cy={1076} rx={11} ry={9} />
+            <Ellipse cx={286} cy={1076} rx={11} ry={9} />
+          </G>
+          <G fill={colors.night}>
+            <Rect x={240} y={1073} width={16} height={5} />
+            <Rect x={278} y={1073} width={16} height={5} />
+          </G>
+          <Path
+            d="M258 1120 L267 1128 L276 1120 M267 1128 V1136"
+            stroke={colors.creamDim}
+            strokeWidth={4}
+            fill="none"
+          />
+        </Layer>
+        <Tuft clock={clock} />
+      </Stagger>
     </>
+  );
+});
+
+/** Linie mit Überschlag in der Mitte und Linie, die sich am Ende einrollt. */
+const LOOP =
+  'M0 60 C90 30 170 40 250 60 C335 82 385 35 352 5 C325 -18 285 8 303 42 C325 80 420 72 520 45';
+const CURL =
+  'M0 40 C120 10 240 62 360 38 C440 20 445 -42 400 -44 C362 -45 356 4 392 2 C410 0 412 -18 400 -21';
+const SWIRL_LENGTH = 800;
+const SWIRL_STREAK = 330;
+const SWIRL_SECONDS = 2;
+
+const SWIRLS = [
+  { d: LOOP, x: 40, y: 285, s: 0.8, delay: 0.1 },
+  { d: CURL, x: 520, y: 200, s: 0.75, delay: 0 },
+  { d: CURL, x: -20, y: 640, s: 0.8, delay: 0.5 },
+  { d: LOOP, x: 560, y: 800, s: 0.65, delay: 0.2 },
+  { d: LOOP, x: 20, y: 930, s: 0.9, delay: 0 },
+  { d: CURL, x: 470, y: 1075, s: 0.85, delay: 0.4 },
+  { d: LOOP, x: 250, y: 1270, s: 0.9, delay: 0.2 },
+];
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+function Swirl({ clock, d, x, y, s, delay }: { clock: Clock } & (typeof SWIRLS)[number]) {
+  // Ein Strichstück läuft die Linie entlang und zeichnet dabei den Kringel nach.
+  const animatedProps = useAnimatedProps(() => {
+    const progress = (sinceSquall(clock.value, x) + 0.3 - delay) / SWIRL_SECONDS;
+    const active = progress > 0 && progress < 1;
+    return {
+      strokeDashoffset: SWIRL_STREAK + 10 - progress * (SWIRL_LENGTH + SWIRL_STREAK),
+      strokeOpacity: active ? 0.9 * Math.min(1, 5 * progress, 4 * (1 - progress)) : 0,
+    };
+  });
+  return (
+    <AnimatedPath
+      animatedProps={animatedProps}
+      transform={`translate(${x} ${y}) scale(${s})`}
+      d={d}
+      stroke="#FFFFFF"
+      strokeWidth={6}
+      strokeLinecap="round"
+      strokeDasharray={[SWIRL_STREAK, 3000]}
+      fill="none"
+    />
+  );
+}
+
+/** Sichtbare Luftkringel, nur während der starken Böen. */
+const Swirls = memo(function Swirls({ clock }: { clock: Clock }) {
+  return (
+    <Layer>
+      {SWIRLS.map((swirl, i) => (
+        <Swirl key={i} clock={clock} {...swirl} />
+      ))}
+    </Layer>
   );
 });
 
@@ -618,6 +677,7 @@ export function Arrival({ effect }: { effect?: Effect }) {
       </Animated.View>
       <Foreground />
       <ForegroundGrass clock={clock} />
+      <Swirls clock={clock} />
       <Grain />
     </Animated.View>
   );
@@ -627,6 +687,8 @@ const styles = StyleSheet.create({
   // Was im Wind über den Ausschnitt ragt, soll nicht abgeschnitten werden.
   cutout: { overflow: 'visible' },
   rooted: { transformOrigin: '50% 100%' },
+  rightFeet: { transformOrigin: `${(289 / STAGE.width) * 100}% ${(1262 / STAGE.height) * 100}%` },
+  leftFeet: { transformOrigin: `${(146 / STAGE.width) * 100}% ${(1262 / STAGE.height) * 100}%` },
   glint: { backgroundColor: colors.creamDim },
   // Breiter als die Szene, damit beim Ziehen kein Rand sichtbar wird.
   fog: { position: 'absolute', top: 0, bottom: 0, left: `${-100 / 9}%`, width: `${1100 / 9}%` },
