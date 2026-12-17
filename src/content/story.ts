@@ -11,8 +11,17 @@ export const DRANK = 'drank';
 export const RADIO_ON = 'radioOn';
 export const CHAIR_EMPTY = 'chairEmpty';
 
+/** Auf dem Balkon: Möwe hat den Joint, neuer Joint ist aus der Tasche, neuer Joint brennt. */
+export const JOINT_STOLEN = 'jointStolen';
+export const JOINT_FETCHED = 'jointFetched';
+export const JOINT_LIT = 'jointLit';
+
 /** So lange dauert der Weg vom Stuhl die Treppe hoch. */
 export const CLIMB_MS = 12000;
+/** Dauer von Möwenraub, Griff in die Tasche und Anzünden. */
+export const GULL_MS = 3600;
+export const FETCH_MS = 2600;
+export const LIGHT_MS = 2400;
 
 export const story: Story = {
   start: 'arrival',
@@ -125,7 +134,87 @@ export const story: Story = {
         },
       ],
     },
-    floor2: { kind: 'empty', title: 'Etage 2', color: colors.petrol, next: 'floor3' },
+    floor2: {
+      kind: 'illustrated',
+      title: 'Etage 2: Tanzfläche',
+      intro: 'floor2.intro',
+      hotspots: [
+        {
+          id: 'stairsDown',
+          label: 'Treppe nach unten',
+          rect: { x: 5, y: 1080, width: 205, height: 220 },
+          dialogs: [{ dialog: 'floor2.stairs' }],
+        },
+        {
+          id: 'discoBall',
+          label: 'Diskokugel',
+          rect: { x: 230, y: 285, width: 200, height: 200 },
+          dialogs: [
+            { requires: DRANK, dialog: 'floor2.ball.dizzy' },
+            { dialog: 'floor2.ball' },
+          ],
+        },
+        {
+          id: 'dancer',
+          label: 'Tanzender Seefahrer',
+          rect: { x: 225, y: 770, width: 210, height: 420 },
+          dialogs: [{ dialog: 'floor2.dancer' }],
+        },
+        {
+          id: 'ladder',
+          label: 'Leiter nach oben',
+          rect: { x: 465, y: 190, width: 125, height: 800 },
+          dialogs: [
+            { requires: JOINT_LIT, dialog: 'floor2.ladder' },
+            { dialog: 'floor2.ladder.later' },
+          ],
+        },
+        {
+          id: 'balconyDoor',
+          label: 'Tür zum Balkon',
+          rect: { x: 670, y: 590, width: 210, height: 450 },
+          dialogs: [
+            { requires: JOINT_LIT, dialog: 'floor2.balcony.again' },
+            { dialog: 'floor2.balcony' },
+          ],
+        },
+      ],
+    },
+    balcony: {
+      kind: 'illustrated',
+      title: 'Etage 2: Balkon',
+      intro: 'balcony.intro',
+      timed: { after: 6000, unless: JOINT_STOLEN, dialog: 'balcony.gull' },
+      hotspots: [
+        {
+          id: 'inside',
+          label: 'Zurück nach drinnen',
+          rect: { x: 5, y: 560, width: 120, height: 740 },
+          dialogs: [
+            { requires: JOINT_LIT, dialog: 'balcony.inside' },
+            { dialog: 'balcony.inside.later' },
+          ],
+        },
+        {
+          id: 'moon',
+          label: 'Mond',
+          rect: { x: 330, y: 260, width: 320, height: 320 },
+          dialogs: [{ dialog: 'balcony.moon' }],
+        },
+        {
+          id: 'sheep',
+          label: 'Bockhard das Schaf',
+          rect: { x: 240, y: 925, width: 180, height: 165 },
+          dialogs: [{ dialog: 'balcony.sheep' }],
+        },
+        {
+          id: 'railing',
+          label: 'Kerben im Geländer',
+          rect: { x: 585, y: 1115, width: 180, height: 130 },
+          dialogs: [{ dialog: 'balcony.railing' }],
+        },
+      ],
+    },
     floor3: { kind: 'empty', title: 'Etage 3', color: colors.redDark, next: 'ending' },
     ending: { kind: 'empty', title: 'Ende', color: colors.night },
   },
@@ -414,6 +503,165 @@ export const story: Story = {
         { speaker: 'narrator', text: 'Du steigst an dem Seefahrer vorbei. Sein Blick geht mit. Unten steht jemand auf.' },
         { speaker: 'thought', text: 'Ah, die Stimmung lockert sich.' },
       ],
+      goTo: 'floor2',
+    },
+
+    'floor2.intro': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Eine Diskokugel dreht sich, sehr langsam. Ein einziger Scheinwerfer strahlt sie an, immer gleich.',
+        },
+        {
+          speaker: 'narrator',
+          text: 'Darunter tanzt der Seefahrer, der vorhin hochgegangen ist. Arm hoch. Pause. Arm runter. Pause.',
+        },
+        { speaker: 'thought', text: 'Der hat seinen eigenen Style. Voll bei sich.' },
+        { speaker: 'thought', text: 'Puh. Ich muss mal raus, ’n bisschen frische Luft schnappen.' },
+      ],
+    },
+    'floor2.dancer': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Er tanzt genau auf der Stelle. Unter seinen Stiefeln sind die Dielen schon ganz dünn.',
+        },
+        { speaker: 'thought', text: 'Der übt. Respekt.' },
+      ],
+    },
+    'floor2.ball': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Hundert kleine Spiegel. In jedem stehst du, ganz allein in der Mitte.',
+        },
+        { speaker: 'thought', text: 'Mega viel Platz zum Tanzen.' },
+      ],
+    },
+    'floor2.ball.dizzy': {
+      steps: [
+        { speaker: 'narrator', text: 'Hundert kleine Spiegel. In jedem stehst du. In einem winkst du.' },
+        { speaker: 'thought', text: 'Nett von mir.' },
+      ],
+    },
+    'floor2.stairs': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Von unten kommt leise das Lied. Es sind mehr Stufen als vorhin.',
+        },
+        { speaker: 'thought', text: 'Runter geht immer. Später.' },
+      ],
+    },
+    'floor2.ladder.later': {
+      steps: [
+        {
+          speaker: 'thought',
+          text: 'Erst mal frische Luft. Leitern und Kreislauf sind keine Freunde.',
+        },
+      ],
+    },
+    'floor2.ladder': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Eine Leiter führt zu einer Luke in der Decke. Durch den Spalt fällt Licht.',
+        },
+      ],
+      choices: [
+        { label: 'Hochklettern', dialog: 'floor2.up' },
+        { label: 'Noch kurz bleiben' },
+      ],
+    },
+    'floor2.up': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Die Sprossen sind warm, als wären gerade erst viele Hände daran gewesen.',
+        },
+        { speaker: 'thought', text: 'Leiterheizung. Die haben hier echt an alles gedacht.' },
+      ],
+      goTo: 'floor3',
+    },
+    'floor2.balcony': {
+      steps: [{ speaker: 'narrator', text: 'Die Tür klemmt kurz. Dann riecht es nach Meer.' }],
+      goTo: 'balcony',
+    },
+    'floor2.balcony.again': {
+      steps: [{ speaker: 'thought', text: 'Einmal Mond geht noch.' }],
+      goTo: 'balcony',
+    },
+
+    'balcony.intro': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Über dem Meer steht groß der Mond. Für einen Moment ist alles einfach nur schön.',
+        },
+        { speaker: 'thought', text: 'Aaah. Frische Luft.' },
+      ],
+    },
+    'balcony.gull': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Eine Möwe! Sie nimmt dir den Joint aus der Hand, als hättest du ihn ihr angeboten.',
+          effect: 'gull',
+          setFlag: JOINT_STOLEN,
+          hold: GULL_MS,
+        },
+        { speaker: 'thought', text: 'Ey! … Na gut. Die hatte bestimmt auch ’nen langen Tag.' },
+        {
+          speaker: 'thought',
+          text: 'Moment. Bin ich jetzt etwa wirklich nüchtern? So hatte ich das nicht gemeint.',
+        },
+        {
+          speaker: 'narrator',
+          text: 'Du greifst in die Tasche. Da ist noch einer. Da ist immer noch einer.',
+          effect: 'newJoint',
+          setFlag: JOINT_FETCHED,
+          hold: FETCH_MS,
+        },
+        {
+          speaker: 'narrator',
+          text: 'Klick. Klick. Brennt.',
+          effect: 'light',
+          setFlag: JOINT_LIT,
+          hold: LIGHT_MS,
+        },
+        { speaker: 'thought', text: 'So. Jetzt bin ich bereit für die bessere Party.' },
+      ],
+    },
+    'balcony.sheep': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Ganz unten in den Dünen steht Bockhard. Er schaut genau zu dir hoch.',
+        },
+        { speaker: 'sheep', text: 'Määäääh!', effect: 'longBleat' },
+        { speaker: 'thought', text: 'Ich dich auch, Bockhard.' },
+      ],
+    },
+    'balcony.moon': {
+      steps: [
+        { speaker: 'narrator', text: 'Voll, rund und sehr nah. Das Meer darunter ist ungewöhnlich still.' },
+        { speaker: 'thought', text: 'Der ist auch voll. Wir verstehen uns.' },
+      ],
+    },
+    'balcony.railing': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Jemand hat Kerben ins Geländer geritzt, ordentlich nebeneinander. Die letzte ist noch ganz hell.',
+        },
+        { speaker: 'thought', text: 'Schön, wenn Leute noch was mit den Händen machen.' },
+      ],
+    },
+    'balcony.inside.later': {
+      steps: [{ speaker: 'thought', text: 'Noch kurz. Die Luft ist hier so schön luftig.' }],
+    },
+    'balcony.inside': {
+      steps: [{ speaker: 'narrator', text: 'Drinnen dreht sich die Kugel. Er tanzt immer noch.' }],
       goTo: 'floor2',
     },
   },

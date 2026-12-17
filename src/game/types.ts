@@ -1,9 +1,9 @@
-export type SceneId = 'arrival' | 'floor1' | 'floor2' | 'floor3' | 'ending';
+export type SceneId = 'arrival' | 'floor1' | 'floor2' | 'balcony' | 'floor3' | 'ending';
 
 export type Speaker = 'narrator' | 'thought' | 'player' | 'sheep' | 'captain';
 
 /** Kleine Inszenierung, die eine Szene zu einem Textschritt zeigen kann. */
-export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam' | 'drink' | 'radio' | 'climb';
+export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam' | 'drink' | 'radio' | 'climb' | 'gull' | 'newJoint' | 'light';
 
 export interface Step {
   speaker: Speaker;
@@ -41,7 +41,10 @@ export interface Hotspot {
 export interface IllustratedScene {
   kind: 'illustrated';
   title: string;
+  /** Nur beim ersten Betreten. */
   intro: string;
+  /** Startet von selbst, wenn so lange kein Dialog offen war. Nur, bis der Merker gesetzt ist. */
+  timed?: { after: number; unless: string; dialog: string };
   hotspots: Hotspot[];
 }
 
@@ -74,5 +77,6 @@ export type GameAction =
   | { type: 'advance' }
   | { type: 'choose'; index: number }
   | { type: 'nextScene' }
+  | { type: 'timeUp' }
   /** Nur für das Entwicklermenü. */
   | { type: 'jumpTo'; sceneId: SceneId };

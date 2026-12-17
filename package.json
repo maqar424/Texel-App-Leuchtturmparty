@@ -1,6 +1,6 @@
 {
   "name": "leuchtturmparty",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/josefin-sans": "^0.4.2",

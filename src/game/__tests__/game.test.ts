@@ -1,4 +1,12 @@
-import { CHAIR_EMPTY, DRANK, RADIO_ON, story } from '../../content/story';
+import {
+  CHAIR_EMPTY,
+  DRANK,
+  JOINT_FETCHED,
+  JOINT_LIT,
+  JOINT_STOLEN,
+  RADIO_ON,
+  story,
+} from '../../content/story';
 import { STAGE } from '../../theme';
 import { currentStep, newGame, reducer } from '../reducer';
 import { createRatRun, LANES, OFFSTAGE } from '../../scenes/ratRun';
@@ -35,12 +43,29 @@ describe('Szene 1', () => {
     s = read(reducer(read(tap(s, 'door')), { type: 'choose', index: 0 }));
     expect(s.sceneId).toBe('floor1');
     s = read(reducer(read(tap(s, 'stairs')), { type: 'choose', index: 0 }));
+    expect(s.sceneId).toBe('floor2');
+
+    // Ohne Balkon kein Weg nach oben, und zurück erst mit neuem Joint.
+    s = tap(read(s), 'ladder');
+    expect(s.dialog?.id).toBe('floor2.ladder.later');
+    s = read(read(tap(read(s), 'balconyDoor')));
+    expect(s.sceneId).toBe('balcony');
+    s = tap(s, 'inside');
+    expect(s.dialog?.id).toBe('balcony.inside.later');
+    s = read(reducer(read(s), { type: 'timeUp' }));
+    expect(s.flags).toEqual(expect.arrayContaining([JOINT_STOLEN, JOINT_FETCHED, JOINT_LIT]));
+    expect(reducer(s, { type: 'timeUp' })).toBe(s);
+
+    // Beim zweiten Betreten kommt die Einleitung nicht noch einmal.
+    s = read(tap(s, 'inside'));
+    expect(s).toMatchObject({ sceneId: 'floor2', dialog: null });
+    s = read(reducer(read(tap(s, 'ladder')), { type: 'choose', index: 0 }));
     const visited = [s.sceneId];
     for (let i = 0; i < 5; i++) {
       s = reducer(s, { type: 'nextScene' });
       visited.push(s.sceneId);
     }
-    expect(visited).toEqual(['floor2', 'floor3', 'ending', 'ending', 'ending', 'ending']);
+    expect(visited).toEqual(['floor3', 'ending', 'ending', 'ending', 'ending', 'ending']);
     expect(reducer(s, { type: 'newGame' })).toEqual(newGame());
   });
 
@@ -60,6 +85,10 @@ describe('story.ts', () => {
     for (const scene of Object.values(story.scenes)) {
       if (scene.kind !== 'illustrated') continue;
       refs.push(scene.intro);
+      if (scene.timed) {
+        refs.push(scene.timed.dialog);
+        expect(settable).toContain(scene.timed.unless);
+      }
       for (const h of scene.hotspots) {
         refs.push(...h.dialogs.map((d) => d.dialog));
         // Der letzte Eintrag muss immer greifen, sonst passiert beim Antippen nichts.
@@ -96,7 +125,7 @@ describe('Entwicklermenü', () => {
     expect(reducer(drunk, { type: 'jumpTo', sceneId: 'floor3' }).flags).toEqual([DRANK]);
     expect(reducer(drunk, { type: 'jumpTo', sceneId: 'floor1' })).toEqual({
       sceneId: 'floor1',
-      flags: [],
+      flags: ['seen.floor1'],
       dialog: { id: 'floor1.intro', step: 0 },
     });
   });
@@ -153,11 +182,11 @@ describe('Spielstand', () => {
     '',
     'kaputt{',
     'null',
-    '{"version":3}',
-    '{"version":2,"state":{"sceneId":"arrival","flags":[],"dialog":null}}',
-    '{"version":3,"state":{"sceneId":"keller","flags":[],"dialog":null}}',
-    '{"version":3,"state":{"sceneId":"arrival","flags":[1],"dialog":null}}',
-    '{"version":3,"state":{"sceneId":"arrival","flags":[],"dialog":{"id":"arrival.intro","step":99}}}',
+    '{"version":4}',
+    '{"version":3,"state":{"sceneId":"arrival","flags":[],"dialog":null}}',
+    '{"version":4,"state":{"sceneId":"keller","flags":[],"dialog":null}}',
+    '{"version":4,"state":{"sceneId":"arrival","flags":[1],"dialog":null}}',
+    '{"version":4,"state":{"sceneId":"arrival","flags":[],"dialog":{"id":"arrival.intro","step":99}}}',
   ])('verwirft ungültige Daten: %s', (raw) => {
     expect(parseSave(raw)).toBeNull();
   });

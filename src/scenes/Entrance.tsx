@@ -20,15 +20,15 @@ import { createRatRun, nextRatDelay, type RatRun } from './ratRun';
 import { Cutout, Grain, Layer, place, rooted, type SceneProps } from './sprites';
 import { squall, useClock, useOnSquall, wave, type Clock } from './wind';
 
-const SKIN = '#8F8374';
-const SKIN_DARK = '#696157';
-const FLOOR = '#2A2A2C';
-const FLOOR_DARK = '#1E1F22';
-const WOOD = '#4A4541';
-const WOOD_DARK = '#35322F';
+export const SKIN = '#8F8374';
+export const SKIN_DARK = '#696157';
+export const FLOOR = '#2A2A2C';
+export const FLOOR_DARK = '#1E1F22';
+export const WOOD = '#4A4541';
+export const WOOD_DARK = '#35322F';
 /** Mattes Licht. Kräftige Farben haben hier nur Luftballons und Girlande. */
-const LIGHT = '#C9BC93';
-const WALL = ['#1B262B', '#202D32', '#29383C', '#35464A', '#435456'];
+export const LIGHT = '#C9BC93';
+export const WALL = ['#1B262B', '#202D32', '#29383C', '#35464A', '#435456'];
 
 const STEPS = Array.from({ length: 8 }, (_, i) => ({ x: 600 + i * 40, y: 1000 - i * 62 }));
 const STAIRS = `M600 1062 ${STEPS.map(({ x, y }) => `L${x} ${y + 62} V${y}`).join(' ')} H900 V1100 H600 Z`;
@@ -286,15 +286,15 @@ const Lamp = memo(function Lamp({ clock, jolt }: MotionProps) {
 });
 
 /** Atmet kaum merklich. Figuren sind um ihre Füße bei 0/0 gezeichnet. */
-function useBreath(clock: Clock, cycles: number, phase: number) {
+export function useBreath(clock: Clock, cycles: number, phase: number) {
   return useAnimatedStyle(() => ({
     transform: [{ scaleY: 1 + 0.009 * wave(clock.value, cycles, phase) }],
   }));
 }
 
-const FIGURE = { x: -110, y: -420, width: 220, height: 420 };
+export const FIGURE = { x: -110, y: -420, width: 220, height: 420 };
 
-function figureBox(x: number, y: number, scale: number) {
+export function figureBox(x: number, y: number, scale: number) {
   return place({
     x: x + FIGURE.x * scale,
     y: y + FIGURE.y * scale,

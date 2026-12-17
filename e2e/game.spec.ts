@@ -22,6 +22,34 @@ async function startAndFinishIntro(page: Page) {
   await expect(panel(page)).toBeHidden();
 }
 
+/** Tanzfläche, Balkon mit Möwenraub, zurück und die Leiter hoch. */
+async function visitFloor2(page: Page) {
+  await readUntil(page, 'frische Luft schnappen');
+  await panel(page).click();
+  await button(page, 'Tür zum Balkon').click();
+  await panel(page).click();
+  await readUntil(page, 'Aaah. Frische Luft.');
+  await panel(page).click();
+  await button(page, 'Bockhard das Schaf').click();
+  await readUntil(page, 'Ich dich auch, Bockhard.');
+  await panel(page).click();
+
+  // Die Möwe kommt nach ein paar Sekunden von selbst.
+  await expect(panel(page)).toContainText('Eine Möwe!', { timeout: 10_000 });
+  await readUntil(page, 'wirklich nüchtern');
+  await readUntil(page, 'immer noch einer');
+  await readUntil(page, 'Klick. Klick.');
+  await readUntil(page, 'bereit für die bessere Party');
+  await panel(page).click();
+
+  await button(page, 'Zurück nach drinnen').click();
+  await panel(page).click();
+  await button(page, 'Leiter nach oben').click();
+  await button(page, 'Hochklettern').click();
+  await readUntil(page, 'Leiterheizung');
+  await panel(page).click();
+}
+
 let errors: string[];
 test.beforeEach(({ page }) => {
   errors = [];
@@ -73,11 +101,10 @@ for (const choice of ['Joint anbieten', 'Lieber selbst ziehen']) {
     await panel(page).click();
 
     await expect(page.getByTestId('dizzy')).toHaveCount(0);
-    for (const title of ['Etage 2', 'Etage 3']) {
-      await expect(page.getByRole('heading', { name: title })).toBeVisible();
-      await expect(page.getByTestId('joint')).toBeVisible();
-      await button(page, 'Weiter').click();
-    }
+    await visitFloor2(page);
+    await expect(page.getByRole('heading', { name: 'Etage 3' })).toBeVisible();
+    await expect(page.getByTestId('joint')).toBeVisible();
+    await button(page, 'Weiter').click();
     await expect(page.getByRole('heading', { name: 'Ende' })).toBeVisible();
     await button(page, 'Neu starten').click();
     await expect(panel(page)).toContainText('Texel, letztes Licht.');
@@ -90,7 +117,7 @@ test('Das Getränk wirkt bis zum Neustart, auch nach dem Neuladen', async ({ pag
   await page.addInitScript(() => {
     if (localStorage.getItem('leuchtturmparty.save')) return;
     const state = { sceneId: 'floor1', flags: [], dialog: null };
-    localStorage.setItem('leuchtturmparty.save', JSON.stringify({ version: 3, state }));
+    localStorage.setItem('leuchtturmparty.save', JSON.stringify({ version: 4, state }));
   });
   await page.goto('/');
   await button(page, 'Weiterspielen').click();
@@ -113,7 +140,8 @@ test('Das Getränk wirkt bis zum Neustart, auch nach dem Neuladen', async ({ pag
   await panel(page).click();
 
   await expect(page.getByTestId('dizzy')).toBeVisible();
-  for (let i = 0; i < 2; i++) await button(page, 'Weiter').click();
+  await visitFloor2(page);
+  await button(page, 'Weiter').click();
   await button(page, 'Neu starten').click();
   await expect(page.getByTestId('dizzy')).toHaveCount(0);
 });

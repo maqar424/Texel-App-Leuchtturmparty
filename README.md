@@ -2,7 +2,7 @@
 
 Ein kurzes Point-and-Click-Abenteuer auf Texel als PWA. Gebaut mit Expo, React Native und `react-native-web`.
 
-Stand: Ankunft und Etage 1 sind fertig, Etage 2, Etage 3 und das Ende sind leere Platzhalter.
+Stand: Ankunft, Etage 1 und Etage 2 mit Balkon sind fertig, Etage 3 und das Ende sind leere Platzhalter.
 
 ## Entwickeln
 
@@ -21,7 +21,7 @@ npm run typecheck
 - **Farben und Schriften:** `src/theme.ts`
 - **App-Icons:** Vorlage in `scripts/make-icons.mjs`, dann `npm run icons`
 
-Die Aufnahmen sind gemeinfrei (Public Domain) und stammen von Wikimedia Commons, zugeschnitten und gefiltert: [Sheep bleating](https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg) von earthcalling, [Door handle creaking](https://commons.wikimedia.org/wiki/File:Door_handle_creaking.ogg) von stephan.
+Die Aufnahmen sind gemeinfrei (Public Domain) und stammen von Wikimedia Commons, zugeschnitten und gefiltert: [Sheep bleating](https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg) von earthcalling, [Gull 2](https://commons.wikimedia.org/wiki/File:Gull_2.ogg) von avphillips, [Door handle creaking](https://commons.wikimedia.org/wiki/File:Door_handle_creaking.ogg) von stephan.
 
 **Version:** steht auf dem Startbildschirm. Vor jedem Einspielen in `app.json` und `package.json` gleich erhöhen.
 

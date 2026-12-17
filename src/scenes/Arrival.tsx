@@ -68,9 +68,11 @@ interface GullProps {
   rangeX: number;
   rangeY: number;
   phase: number;
+  /** Trägt einen glimmenden Joint im Schnabel. */
+  ember?: boolean;
 }
 
-function Gull({ clock, x, y, s, rangeX, rangeY, phase }: GullProps) {
+export function Gull({ clock, x, y, s, rangeX, rangeY, phase, ember }: GullProps) {
   const size = GULL.width * s;
   const box = { x: x - size / 2, y: y - size / 2, width: size, height: size };
 
@@ -110,6 +112,13 @@ function Gull({ clock, x, y, s, rangeX, rangeY, phase }: GullProps) {
       ))}
       <Cutout box={GULL}>
         <Ellipse cy={5} rx={5} ry={6} fill={colors.night} />
+        {ember && (
+          <G>
+            <Path d="M2 12 L-16 20" stroke={colors.cream} strokeWidth={4} />
+            <Circle cx={-18} cy={21} r={11} fill={colors.lure} opacity={0.3} />
+            <Circle cx={-18} cy={21} r={5} fill={colors.lure} />
+          </G>
+        )}
       </Cutout>
     </Animated.View>
   );
@@ -195,7 +204,7 @@ function Glint({ clock, box, phase }: { clock: Clock; box: Box; phase: number })
   return <Animated.View style={[place(box), styles.glint, style]} />;
 }
 
-const Sea = memo(function Sea({ clock }: { clock: Clock }) {
+export const Sea = memo(function Sea({ clock }: { clock: Clock }) {
   return (
     <>
       <Layer>
@@ -374,7 +383,7 @@ function Stagger({ clock, children }: { clock: Clock; children: ReactNode }) {
   );
 }
 
-const Sheep = memo(function Sheep({ clock }: { clock: Clock }) {
+export const Sheep = memo(function Sheep({ clock }: { clock: Clock }) {
   return (
     <>
       <Layer>

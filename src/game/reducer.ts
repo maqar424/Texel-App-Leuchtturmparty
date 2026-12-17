@@ -10,8 +10,9 @@ function openStep(state: GameState, id: string, step: number): GameState {
 
 function enterScene(sceneId: SceneId, flags: string[]): GameState {
   const scene = story.scenes[sceneId];
-  const state: GameState = { sceneId, flags, dialog: null };
-  return scene.kind === 'illustrated' ? openStep(state, scene.intro, 0) : state;
+  const seen = `seen.${sceneId}`;
+  if (scene.kind !== 'illustrated' || flags.includes(seen)) return { sceneId, flags, dialog: null };
+  return openStep({ sceneId, flags: [...flags, seen], dialog: null }, scene.intro, 0);
 }
 
 export function newGame(): GameState {
@@ -69,6 +70,12 @@ export function reducer(state: GameState, action: GameAction): GameState {
       const order = Object.keys(story.scenes);
       const forward = order.indexOf(action.sceneId) > order.indexOf(state.sceneId);
       return enterScene(action.sceneId, forward ? state.flags : []);
+    }
+
+    case 'timeUp': {
+      const scene = story.scenes[state.sceneId];
+      if (state.dialog || scene.kind !== 'illustrated' || !scene.timed) return state;
+      return state.flags.includes(scene.timed.unless) ? state : openStep(state, scene.timed.dialog, 0);
     }
 
     case 'nextScene': {

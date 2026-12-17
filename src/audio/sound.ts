@@ -14,6 +14,7 @@ const SAMPLES = {
   bleat: '/sounds/bleat.wav',
   longBleat: '/sounds/bleat-long.wav',
   door: '/sounds/door.wav',
+  gull: '/sounds/gull.wav',
 } as const;
 type SampleName = keyof typeof SAMPLES;
 
@@ -27,10 +28,15 @@ interface Engine {
   howl: { filter: BiquadFilterNode; gain: GainNode };
   samples: Partial<Record<SampleName, Promise<AudioBuffer>>>;
   song?: Promise<AudioBuffer>;
-  radio?: { gain: GainNode };
+  radio?: { gain: GainNode; walls: BiquadFilterNode };
 }
 
 const RADIO_LEVEL = 0.34;
+/** Das Radio im selben Raum oder durch den Dielenboden gehört. */
+const RADIO = {
+  near: { level: RADIO_LEVEL, cutoff: 12000 },
+  below: { level: 0.17, cutoff: 620 },
+} as const;
 const WIND = { gain: 0.16, frequency: 340 };
 /**
  * Wind und Meer je nach Ort: Lautstärke und Grenzfrequenz, Mauern schlucken die Höhen.
@@ -295,23 +301,34 @@ export function playDrink() {
 }
 
 /**
- * Schaltet das Radio ein oder aus. `warmUp`: Knacken, Sendersuche, dann leiert sich das Lied auf
+ * Lässt das Radio hier oder von unten laufen oder schaltet es aus. `warmUp`: Knacken, Sendersuche, dann leiert sich das Lied auf
  * Tempo. Sonst läuft es einfach schon.
  */
-export async function setRadio(on: boolean, warmUp = false) {
+export async function setRadio(where: keyof typeof RADIO | 'off', warmUp = false) {
   if (!engine) return;
   const { context, effects, noise } = engine;
-  if (!on) {
+  if (where === 'off') {
     engine.radio?.gain.gain.setTargetAtTime(0, context.currentTime, 0.4);
     engine.radio = undefined;
     return;
   }
-  if (engine.radio) return;
+  const { level, cutoff } = RADIO[where];
+  if (engine.radio) {
+    // Beim Einschalten läuft noch die Rampe, sie endet ohnehin auf `near`.
+    if (where === 'near') return;
+    engine.radio.gain.gain.cancelScheduledValues(context.currentTime);
+    engine.radio.gain.gain.setTargetAtTime(level, context.currentTime, 0.4);
+    engine.radio.walls.frequency.setTargetAtTime(cutoff, context.currentTime, 0.4);
+    return;
+  }
 
   const gain = context.createGain();
   gain.gain.value = 0;
-  gain.connect(effects);
-  const radio = { gain };
+  const walls = context.createBiquadFilter();
+  walls.type = 'lowpass';
+  walls.frequency.value = cutoff;
+  gain.connect(walls).connect(effects);
+  const radio = { gain, walls };
   engine.radio = radio;
   const requested = context.currentTime;
   try {
@@ -336,7 +353,7 @@ export async function setRadio(on: boolean, warmUp = false) {
     source.connect(gain);
 
     if (!warmUp) {
-      gain.gain.setTargetAtTime(RADIO_LEVEL, context.currentTime, 0.4);
+      gain.gain.setTargetAtTime(level, context.currentTime, 0.4);
       source.start();
       return;
     }
@@ -444,6 +461,59 @@ export function playRat(seconds: number) {
     squeak.start(at);
     squeak.stop(at + 0.13);
   }
+}
+
+/** Kurzes Rauschen, aus dem Flügelschläge, Stoff und Feuerzeug entstehen. */
+function puffOfNoise(
+  delay: number,
+  duration: number,
+  frequency: number,
+  q: number,
+  level: number,
+  attack = 0.004,
+) {
+  if (!engine) return;
+  const { context, effects, noise } = engine;
+  const at = context.currentTime + delay;
+  const source = context.createBufferSource();
+  source.buffer = noise;
+  const filter = context.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = frequency;
+  filter.Q.value = q;
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0005, at);
+  gain.gain.exponentialRampToValueAtTime(level, at + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0005, at + duration);
+  source.connect(filter).connect(gain).connect(effects);
+  source.start(at, Math.random() * 3);
+  source.stop(at + duration);
+}
+
+/** Möwe stößt herab: Flügelschläge, beim Zugreifen ein Ruf. */
+export function playGull() {
+  if (!audible()) return;
+  for (let i = 0; i < 16; i++) puffOfNoise(0.2 + i * 0.2, 0.16, 520, 0.8, 0.55, 0.05);
+  setTimeout(() => playSample('gull', 0.6), 1300);
+}
+
+/** Hand wühlt in der Jackentasche. */
+export function playRustle() {
+  if (!audible()) return;
+  for (const at of [0.3, 0.52, 0.7, 1.0, 1.16, 1.45]) {
+    puffOfNoise(at, 0.2, 2400 + Math.random() * 1400, 0.7, 0.6, 0.06);
+  }
+}
+
+/** Zweimal klicken, beim zweiten Mal brennt es. Danach ein tiefer Zug. */
+export function playLighter() {
+  if (!audible()) return;
+  for (const at of [0.25, 0.8]) {
+    puffOfNoise(at, 0.07, 3600, 2, 2.2);
+    puffOfNoise(at + 0.06, 0.03, 1900, 4, 2.4);
+  }
+  puffOfNoise(0.88, 0.5, 700, 0.6, 0.9, 0.05);
+  puffOfNoise(1.5, 0.8, 1500, 0.9, 0.4, 0.4);
 }
 
 /** Starke Böe: Das Rauschen schwillt an, darüber heult es kurz auf. */

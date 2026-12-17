@@ -8,6 +8,12 @@ import { useStageSize } from './Stage';
 
 const SCENES = Object.keys(story.scenes) as SceneId[];
 
+/** Der Balkon gehört noch zur dritten Szene. */
+function number(id: SceneId, index: number) {
+  if (id === 'balcony') return `${index}b`;
+  return index > SCENES.indexOf('balcony') ? index : index + 1;
+}
+
 /** Sprungmenü für die Entwicklung, siehe `src/dev.ts`. */
 export function DevMenu({ onJump }: { onJump: (sceneId: SceneId) => void }) {
   const [open, setOpen] = useState(false);
@@ -35,7 +41,7 @@ export function DevMenu({ onJump }: { onJump: (sceneId: SceneId) => void }) {
               }}
               style={({ pressed }) => [styles.entry, pressed && styles.pressed]}
             >
-              <Text style={styles.label}>{`${index + 1} · ${story.scenes[id].title}`}</Text>
+              <Text style={styles.label}>{`${number(id, index)} · ${story.scenes[id].title}`}</Text>
             </Pressable>
           ))}
         </View>

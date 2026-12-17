@@ -7,9 +7,12 @@ import {
   playDoor,
   playDoorSlam,
   playDrink,
+  playGull,
   playKnock,
+  playLighter,
   playLongBleat,
   playRat,
+  playRustle,
   playSquall,
   playSteps,
   setAmbience,
@@ -19,12 +22,14 @@ import { DRANK, RADIO_ON, story } from '../content/story';
 import { currentStep } from '../game/reducer';
 import type { Effect, GameAction, GameState, SceneId } from '../game/types';
 import { Arrival } from '../scenes/Arrival';
+import { Balcony } from '../scenes/Balcony';
+import { DanceFloor } from '../scenes/DanceFloor';
 import { EmptyScene } from '../scenes/EmptyScene';
 import { CLIMB_STEPS, Entrance } from '../scenes/Entrance';
 import type { SceneProps } from '../scenes/sprites';
 import { Dizzy } from './Dizzy';
 import { HotspotLayer } from './HotspotLayer';
-import { JointOverlay } from './JointOverlay';
+import { JointOverlay, jointPhase } from './JointOverlay';
 import { PosterButton } from './PosterButton';
 import { Stage } from './Stage';
 import { TextPanel } from './TextPanel';
@@ -38,13 +43,18 @@ const EFFECT_SOUNDS: Record<Effect, () => void> = {
   doorOpen: playDoor,
   doorSlam: playDoorSlam,
   drink: playDrink,
-  radio: () => setRadio(true, true),
+  radio: () => setRadio('near', true),
   climb: () => playSteps(CLIMB_STEPS),
+  gull: playGull,
+  newJoint: playRustle,
+  light: playLighter,
 };
 
 const ILLUSTRATIONS: Partial<Record<SceneId, ComponentType<SceneProps>>> = {
   arrival: Arrival,
   floor1: Entrance,
+  floor2: DanceFloor,
+  balcony: Balcony,
 };
 
 interface Props {
@@ -72,11 +82,11 @@ export function SceneView({ state, dispatch }: Props) {
   }, [effect]);
 
   const place =
-    state.sceneId === 'arrival'
+    state.sceneId === 'arrival' || state.sceneId === 'balcony'
       ? 'outdoors'
       : scene.kind === 'empty'
         ? 'silent'
-        : effect === 'doorOpen'
+        : effect === 'doorOpen' || state.sceneId === 'floor2'
           ? 'doorway'
           : 'indoors';
   useEffect(() => {
@@ -90,10 +100,15 @@ export function SceneView({ state, dispatch }: Props) {
   const dizziness = !drunk ? 0 : state.sceneId === 'floor1' ? 0.6 : 1;
 
   // Muss nach dem Effekt oben stehen, der das Radio hörbar einschaltet.
-  const radioOn = state.sceneId === 'floor1' && state.flags.includes(RADIO_ON);
+  const radio =
+    state.sceneId === 'floor2'
+      ? 'below'
+      : state.sceneId === 'floor1' && state.flags.includes(RADIO_ON)
+        ? 'near'
+        : 'off';
   useEffect(() => {
-    setRadio(radioOn);
-  }, [radioOn]);
+    setRadio(radio);
+  }, [radio]);
 
   const reducedMotion = useReducedMotion();
   const stepKey = state.dialog && `${state.dialog.id}:${state.dialog.step}`;
@@ -109,6 +124,14 @@ export function SceneView({ state, dispatch }: Props) {
   }, [hold, stepKey]);
   const waiting = hold > 0 && finishedHold !== stepKey;
 
+  const timed = scene.kind === 'illustrated' && !state.dialog ? scene.timed : undefined;
+  const timeout = timed && !state.flags.includes(timed.unless) ? timed.after : null;
+  useEffect(() => {
+    if (timeout === null) return;
+    const timer = setTimeout(() => dispatch({ type: 'timeUp' }), timeout);
+    return () => clearTimeout(timer);
+  }, [dispatch, timeout]);
+
   const advance = () => {
     if (!waiting) dispatch({ type: 'advance' });
   };
@@ -117,7 +140,7 @@ export function SceneView({ state, dispatch }: Props) {
     <Stage
       footer={
         <>
-          <JointOverlay />
+          <JointOverlay phase={jointPhase(effect, state.flags)} />
           {current ? (
             <TextPanel
               step={current.step}
