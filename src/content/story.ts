@@ -4,6 +4,16 @@ import { colors } from '../theme';
 /** Gesetzt, sobald das Schaf seine Meinung gesagt hat. Schaltet die Tür frei. */
 const SHEEP_DONE = 'sheepDone';
 
+/** Gesetzt, wenn das Getränk auf Etage 1 getrunken ist. Ab dann verschwimmt die Sicht. */
+export const DRANK = 'drank';
+
+/** Auf Etage 1: Das Radio läuft, der Seefahrer an der Wand ist nach oben gegangen. */
+export const RADIO_ON = 'radioOn';
+export const CHAIR_EMPTY = 'chairEmpty';
+
+/** So lange dauert der Weg vom Stuhl die Treppe hoch. */
+export const CLIMB_MS = 12000;
+
 export const story: Story = {
   start: 'arrival',
 
@@ -54,13 +64,19 @@ export const story: Story = {
           id: 'stairs',
           label: 'Treppe nach oben',
           rect: { x: 690, y: 862, width: 200, height: 230 },
-          dialogs: [{ dialog: 'floor1.stairs' }],
+          dialogs: [
+            { requires: DRANK, dialog: 'floor1.stairs.dizzy' },
+            { dialog: 'floor1.stairs' },
+          ],
         },
         {
           id: 'light',
           label: 'Licht am Ende der Treppe',
           rect: { x: 775, y: 365, width: 120, height: 170 },
-          dialogs: [{ dialog: 'floor1.stairs' }],
+          dialogs: [
+            { requires: DRANK, dialog: 'floor1.stairs.dizzy' },
+            { dialog: 'floor1.stairs' },
+          ],
         },
         {
           id: 'door',
@@ -75,10 +91,16 @@ export const story: Story = {
           dialogs: [{ dialog: 'floor1.decoration' }],
         },
         {
-          id: 'sailorWall',
-          label: 'Seefahrer an der Wand',
-          rect: { x: 300, y: 770, width: 150, height: 315 },
-          dialogs: [{ dialog: 'floor1.sailorWall' }],
+          id: 'chair',
+          label: 'Leerer Stuhl',
+          rect: { x: 300, y: 900, width: 150, height: 190 },
+          dialogs: [{ dialog: 'floor1.chair' }],
+        },
+        {
+          id: 'radio',
+          label: 'Radio',
+          rect: { x: 395, y: 752, width: 120, height: 112 },
+          dialogs: [{ dialog: 'floor1.radio' }],
         },
         {
           id: 'sailorStairs',
@@ -87,16 +109,19 @@ export const story: Story = {
           dialogs: [{ dialog: 'floor1.sailorStairs' }],
         },
         {
-          id: 'sailorBarrel',
-          label: 'Seefahrer auf dem Fass',
-          rect: { x: 460, y: 790, width: 220, height: 500 },
-          dialogs: [{ dialog: 'floor1.sailorBarrel' }],
+          id: 'captain',
+          label: 'Kapitän',
+          rect: { x: 460, y: 870, width: 220, height: 420 },
+          dialogs: [{ dialog: 'floor1.captain' }],
         },
         {
           id: 'drink',
           label: 'Getränk',
           rect: { x: 85, y: 1030, width: 160, height: 140 },
-          dialogs: [{ dialog: 'floor1.drink' }],
+          dialogs: [
+            { requires: DRANK, dialog: 'floor1.drink.empty' },
+            { dialog: 'floor1.drink' },
+          ],
         },
       ],
     },
@@ -225,7 +250,7 @@ export const story: Story = {
           text: 'Zwei Luftballons. Eine Girlande. Keine Musik.',
           effect: 'doorOpen',
         },
-        { speaker: 'sailor', text: 'Moin. Da bist du ja.', effect: 'doorOpen' },
+        { speaker: 'captain', text: 'Moin. Da bist du ja.', effect: 'doorOpen' },
         {
           speaker: 'thought',
           text: 'Ohje, hier kifft ja niemand … wo bin ich hier bloß gelandet?',
@@ -242,6 +267,32 @@ export const story: Story = {
           effect: 'doorSlam',
         },
         { speaker: 'narrator', text: 'Von den drei Seefahrern zuckt keiner.' },
+        {
+          speaker: 'narrator',
+          text: 'Dann hebt der an der Wand den Arm und schaltet ein Radio ein. Ein Liebeslied aus den Fünfzigern knistert los.',
+          effect: 'radio',
+          setFlag: RADIO_ON,
+        },
+        {
+          speaker: 'thought',
+          text: 'Krass, Oldies. Entweder ist das ironisch gemeint, oder die warten hier seit 1956 auf den Drop.',
+        },
+        {
+          speaker: 'narrator',
+          text: 'Der Seefahrer an der Wand steht auf und geht die Treppe hoch. Ganz langsam. Keiner sagt etwas.',
+          effect: 'climb',
+          setFlag: CHAIR_EMPTY,
+          hold: CLIMB_MS,
+        },
+        {
+          speaker: 'captain',
+          text: 'Oben ist noch ’ne bessere Party. Aber trink doch erst mal was.',
+        },
+        {
+          speaker: 'thought',
+          text: 'Noch besser als hier? Stark. Aber wenn ich jetzt was trinke, merk ich ja gar nicht mehr, wie breit ich bin.',
+        },
+        { speaker: 'player', text: 'Ne danke, ich bleibe nüchtern.' },
       ],
     },
     'floor1.drink': {
@@ -250,32 +301,76 @@ export const story: Story = {
           speaker: 'narrator',
           text: 'Ein volles Glas, genau auf Griffhöhe. Sonst hat hier niemand eins.',
         },
-        { speaker: 'thought', text: 'Voll aufmerksam. Aber erst mal den hier zu Ende.' },
+        { speaker: 'thought', text: 'Für mich? Voll aufmerksam.' },
+      ],
+      choices: [
+        { label: 'Trinken', dialog: 'floor1.drink.take' },
+        { label: 'Stehen lassen', dialog: 'floor1.drink.leave' },
       ],
     },
-    'floor1.sailorBarrel': {
-      steps: [
-        { speaker: 'sailor', text: 'Setz dich ruhig. Dauert noch.' },
-        { speaker: 'narrator', text: 'Er blinzelt sehr selten. Einen freien Stuhl gibt es nicht.' },
-        { speaker: 'thought', text: 'Gute Gastgeber. Kleines Möbelproblem.' },
-      ],
-    },
-    'floor1.sailorWall': {
+    'floor1.drink.take': {
       steps: [
         {
           speaker: 'narrator',
-          text: 'Er sitzt mit dem Gesicht zur Wand. Sein Mantel tropft, obwohl es draußen trocken ist.',
+          text: 'Du trinkst das Glas in einem Zug leer. Süß. Und darunter etwas, das nicht süß ist.',
+          effect: 'drink',
         },
-        { speaker: 'thought', text: 'Der hat einfach gerade so einen Moment. Kenn ich.' },
+        {
+          speaker: 'narrator',
+          text: 'Der Kapitän nickt. Ganz langsam.',
+          effect: 'drink',
+        },
+        { speaker: 'thought', text: 'Uiuiui. Das schiebt ja sanft von der Seite.', effect: 'drink' },
+      ],
+      setFlags: [DRANK],
+    },
+    'floor1.drink.leave': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Du lässt es stehen. Der Kapitän sieht auf das Glas. Dann auf dich.',
+        },
+        { speaker: 'thought', text: 'Nüchtern ist nüchtern.' },
+      ],
+    },
+    'floor1.drink.empty': {
+      steps: [
+        { speaker: 'narrator', text: 'Das Glas ist leer. Am Boden klebt ein feiner, weißer Rest.' },
+        { speaker: 'thought', text: 'Fruchtfleisch.' },
+      ],
+    },
+    'floor1.captain': {
+      steps: [
+        { speaker: 'captain', text: 'Geh ruhig hoch. Die warten schon.' },
+        {
+          speaker: 'narrator',
+          text: 'Er sieht zum Getränk. Dann zur Treppe. Dann wieder zum Getränk.',
+        },
+        { speaker: 'thought', text: 'Der hat seine Location echt im Griff.' },
+      ],
+    },
+    'floor1.chair': {
+      steps: [
+        { speaker: 'narrator', text: 'Die Sitzfläche ist klatschnass. Draußen ist es trocken.' },
+        { speaker: 'thought', text: 'Der hat einfach viel geschwitzt. Kenn ich.' },
+      ],
+    },
+    'floor1.radio': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Das Lied endet und fängt sofort wieder von vorne an. Kein Moderator, keine Nachrichten.',
+        },
+        { speaker: 'thought', text: 'Endlich mal ein Sender ohne Werbung.' },
       ],
     },
     'floor1.sailorStairs': {
       steps: [
         {
           speaker: 'narrator',
-          text: 'Seine Augen sind zu. Die Lippen bewegen sich, als würde er leise zählen.',
+          text: 'Er sieht dich direkt an. Das macht er schon, seit du hier bist. Er blinzelt nicht.',
         },
-        { speaker: 'thought', text: 'Ich komm da auch immer raus.' },
+        { speaker: 'thought', text: 'Endlich mal jemand, der richtig zuhört.' },
       ],
     },
     'floor1.decoration': {
@@ -302,9 +397,21 @@ export const story: Story = {
         { label: 'Noch kurz bleiben' },
       ],
     },
+    'floor1.stairs.dizzy': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Eine Treppe führt nach oben, ins warme Licht. Die Stufen atmen ein bisschen.',
+        },
+      ],
+      choices: [
+        { label: 'Hochgehen', dialog: 'floor1.up' },
+        { label: 'Noch kurz bleiben' },
+      ],
+    },
     'floor1.up': {
       steps: [
-        { speaker: 'narrator', text: 'Du steigst an dem Seefahrer vorbei. Hinter dir steht jemand auf.' },
+        { speaker: 'narrator', text: 'Du steigst an dem Seefahrer vorbei. Sein Blick geht mit. Unten steht jemand auf.' },
         { speaker: 'thought', text: 'Ah, die Stimmung lockert sich.' },
       ],
       goTo: 'floor2',

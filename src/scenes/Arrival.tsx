@@ -13,9 +13,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 
-import type { Effect } from '../game/types';
 import { colors, STAGE } from '../theme';
-import { Cutout, Grain, Layer, place, rooted, type Box } from './sprites';
+import { Cutout, Grain, Layer, place, rooted, type Box, type SceneProps } from './sprites';
 import { breeze, sinceSquall, squall, useClock, useOnSquall, wave, type Clock } from './wind';
 
 interface GrassProps {
@@ -547,13 +546,7 @@ const Gulls = memo(function Gulls({ clock }: { clock: Clock }) {
   );
 });
 
-interface ArrivalProps {
-  effect?: Effect;
-  /** Wird gerufen, sobald eine starke Böe ins Bild zieht. */
-  onSquall?: () => void;
-}
-
-export function Arrival({ effect, onSquall }: ArrivalProps) {
+export function Arrival({ effect, onSquall }: SceneProps) {
   const reducedMotion = useReducedMotion();
   const clock = useClock();
   const drift = useSharedValue(0);

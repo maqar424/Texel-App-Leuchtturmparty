@@ -5,7 +5,7 @@ import type { GameState } from './types';
 
 const KEY = 'leuchtturmparty.save';
 /** Erhöhen, sobald alte Spielstände nicht mehr zur Geschichte passen. */
-const VERSION = 2;
+const VERSION = 3;
 
 /** Gibt `null` zurück, wenn der Spielstand fehlt, defekt oder veraltet ist. */
 export function parseSave(raw: string | null): GameState | null {

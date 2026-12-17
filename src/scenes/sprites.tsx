@@ -2,6 +2,7 @@ import { memo, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import type { Effect } from '../game/types';
 import { colors, STAGE } from '../theme';
 
 const VIEW_BOX = `0 0 ${STAGE.width} ${STAGE.height}`;
@@ -26,6 +27,14 @@ function grain(count: number) {
   }));
 }
 const GRAIN = grain(260);
+
+/** Was jede illustrierte Szene bekommt. */
+export interface SceneProps {
+  effect?: Effect;
+  flags?: string[];
+  /** Wird gerufen, sobald eine starke Böe ins Bild zieht. */
+  onSquall?: () => void;
+}
 
 export interface Box {
   x: number;

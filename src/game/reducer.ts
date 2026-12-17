@@ -1,13 +1,17 @@
 import { story } from '../content/story';
 import type { Dialog, GameAction, GameState, SceneId, Step } from './types';
 
+/** Öffnet einen Dialogschritt und setzt dessen Merker. */
+function openStep(state: GameState, id: string, step: number): GameState {
+  const flag = story.dialogs[id].steps[step].setFlag;
+  const flags = flag && !state.flags.includes(flag) ? [...state.flags, flag] : state.flags;
+  return { ...state, flags, dialog: { id, step } };
+}
+
 function enterScene(sceneId: SceneId, flags: string[]): GameState {
   const scene = story.scenes[sceneId];
-  return {
-    sceneId,
-    flags,
-    dialog: scene.kind === 'illustrated' ? { id: scene.intro, step: 0 } : null,
-  };
+  const state: GameState = { sceneId, flags, dialog: null };
+  return scene.kind === 'illustrated' ? openStep(state, scene.intro, 0) : state;
 }
 
 export function newGame(): GameState {
@@ -40,14 +44,14 @@ export function reducer(state: GameState, action: GameAction): GameState {
       const match = scene.hotspots
         .find((h) => h.id === action.hotspotId)
         ?.dialogs.find((d) => !d.requires || state.flags.includes(d.requires));
-      return match ? { ...state, dialog: { id: match.dialog, step: 0 } } : state;
+      return match ? openStep(state, match.dialog, 0) : state;
     }
 
     case 'advance': {
       if (!state.dialog) return state;
       const dialog = story.dialogs[state.dialog.id];
       if (state.dialog.step < dialog.steps.length - 1) {
-        return { ...state, dialog: { ...state.dialog, step: state.dialog.step + 1 } };
+        return openStep(state, state.dialog.id, state.dialog.step + 1);
       }
       if (dialog.choices) return state;
       const flags = [...new Set([...state.flags, ...(dialog.setFlags ?? [])])];
@@ -57,7 +61,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
     case 'choose': {
       const choice = currentStep(state)?.choices[action.index];
       if (!choice) return state;
-      return { ...state, dialog: choice.dialog ? { id: choice.dialog, step: 0 } : null };
+      return choice.dialog ? openStep(state, choice.dialog, 0) : { ...state, dialog: null };
     }
 
     case 'nextScene': {

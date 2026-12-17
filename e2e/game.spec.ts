@@ -53,16 +53,24 @@ for (const choice of ['Joint anbieten', 'Lieber selbst ziehen']) {
     await expect(page.getByTestId('joint')).toBeVisible();
     await readUntil(page, 'hier kifft ja niemand');
     await readUntil(page, 'fällt die Tür ins Schloss');
-    await readUntil(page, 'zuckt keiner');
+    await readUntil(page, 'schaltet ein Radio ein');
+    await readUntil(page, 'geht die Treppe hoch');
+    // Solange er geht, lässt sich nicht weiterblättern. Playwright wartet mit dem Klick darauf.
+    await expect(panel(page)).toBeDisabled();
+    await readUntil(page, 'Aber trink doch erst mal was');
+    await readUntil(page, 'ich bleibe nüchtern');
     await panel(page).click();
     await button(page, 'Getränk').click();
     await readUntil(page, 'Voll aufmerksam');
+    await button(page, 'Stehen lassen').click();
+    await readUntil(page, 'Nüchtern ist nüchtern');
     await panel(page).click();
     await button(page, 'Treppe nach oben').click();
     await button(page, 'Hochgehen').click();
     await readUntil(page, 'die Stimmung lockert sich');
     await panel(page).click();
 
+    await expect(page.getByTestId('dizzy')).toHaveCount(0);
     for (const title of ['Etage 2', 'Etage 3']) {
       await expect(page.getByRole('heading', { name: title })).toBeVisible();
       await expect(page.getByTestId('joint')).toBeVisible();
@@ -73,6 +81,40 @@ for (const choice of ['Joint anbieten', 'Lieber selbst ziehen']) {
     await expect(panel(page)).toContainText('Texel, letztes Licht.');
   });
 }
+
+test('Das Getränk wirkt bis zum Neustart, auch nach dem Neuladen', async ({ page }) => {
+  // Sonst schwankt das Bild, und Playwright wartet vergeblich auf Stillstand.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    if (localStorage.getItem('leuchtturmparty.save')) return;
+    const state = { sceneId: 'floor1', flags: [], dialog: null };
+    localStorage.setItem('leuchtturmparty.save', JSON.stringify({ version: 3, state }));
+  });
+  await page.goto('/');
+  await button(page, 'Weiterspielen').click();
+  await button(page, 'Getränk').click();
+  await readUntil(page, 'Voll aufmerksam');
+  await button(page, 'Trinken').click();
+  await readUntil(page, 'sanft von der Seite');
+  await panel(page).click();
+
+  await page.reload();
+  await button(page, 'Weiterspielen').click();
+  await expect(page.getByTestId('dizzy')).toBeVisible();
+  await button(page, 'Getränk').click();
+  await readUntil(page, 'Fruchtfleisch.');
+  await panel(page).click();
+  await button(page, 'Treppe nach oben').click();
+  await expect(panel(page)).toContainText('Die Stufen atmen');
+  await button(page, 'Hochgehen').click();
+  await readUntil(page, 'die Stimmung lockert sich');
+  await panel(page).click();
+
+  await expect(page.getByTestId('dizzy')).toBeVisible();
+  for (let i = 0; i < 2; i++) await button(page, 'Weiter').click();
+  await button(page, 'Neu starten').click();
+  await expect(page.getByTestId('dizzy')).toHaveCount(0);
+});
 
 test('Neuladen mitten im Spiel behält den Stand', async ({ page }) => {
   await startAndFinishIntro(page);

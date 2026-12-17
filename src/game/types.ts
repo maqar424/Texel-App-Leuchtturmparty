@@ -1,14 +1,18 @@
 export type SceneId = 'arrival' | 'floor1' | 'floor2' | 'floor3' | 'ending';
 
-export type Speaker = 'narrator' | 'thought' | 'player' | 'sheep' | 'sailor';
+export type Speaker = 'narrator' | 'thought' | 'player' | 'sheep' | 'captain';
 
 /** Kleine Inszenierung, die eine Szene zu einem Textschritt zeigen kann. */
-export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam';
+export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam' | 'drink' | 'radio' | 'climb';
 
 export interface Step {
   speaker: Speaker;
   text: string;
   effect?: Effect;
+  /** Wird gesetzt, sobald der Schritt erscheint. */
+  setFlag?: string;
+  /** So lange lässt sich nicht weiterblättern, in Millisekunden. */
+  hold?: number;
 }
 
 export interface Choice {

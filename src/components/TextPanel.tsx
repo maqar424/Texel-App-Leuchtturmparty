@@ -7,6 +7,8 @@ import { PosterButton } from './PosterButton';
 interface Props {
   step: Step;
   choices: Choice[];
+  /** Es gibt gerade etwas zu sehen, weiterblättern geht noch nicht. */
+  waiting: boolean;
   onAdvance: () => void;
   onChoose: (index: number) => void;
 }
@@ -16,10 +18,10 @@ const SPEAKER_NAMES: Record<Speaker, string | null> = {
   thought: 'Du denkst',
   player: 'Du',
   sheep: 'Schaf',
-  sailor: 'Seefahrer',
+  captain: 'Kapitän',
 };
 
-export function TextPanel({ step, choices, onAdvance, onChoose }: Props) {
+export function TextPanel({ step, choices, waiting, onAdvance, onChoose }: Props) {
   const name = SPEAKER_NAMES[step.speaker];
   const content = (
     <View aria-live="polite">
@@ -51,10 +53,16 @@ export function TextPanel({ step, choices, onAdvance, onChoose }: Props) {
   }
 
   return (
-    <Pressable role="button" onPress={onAdvance} style={styles.panel} testID="text-panel">
+    <Pressable
+      role="button"
+      disabled={waiting}
+      onPress={onAdvance}
+      style={styles.panel}
+      testID="text-panel"
+    >
       {content}
       <Text aria-hidden style={styles.more}>
-        weiter ›
+        {waiting ? '…' : 'weiter ›'}
       </Text>
     </Pressable>
   );

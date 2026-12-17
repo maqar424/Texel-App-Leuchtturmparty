@@ -1,22 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import {
   playBleat,
   playDoor,
   playDoorSlam,
+  playDrink,
   playKnock,
   playLongBleat,
   playSquall,
+  playSteps,
   setAmbience,
+  setRadio,
 } from '../audio/sound';
-import { story } from '../content/story';
+import { DRANK, RADIO_ON, story } from '../content/story';
 import { currentStep } from '../game/reducer';
 import type { Effect, GameAction, GameState, SceneId } from '../game/types';
 import { Arrival } from '../scenes/Arrival';
-import { Entrance } from '../scenes/Entrance';
 import { EmptyScene } from '../scenes/EmptyScene';
+import { CLIMB_STEPS, Entrance } from '../scenes/Entrance';
+import type { SceneProps } from '../scenes/sprites';
+import { Dizzy } from './Dizzy';
 import { HotspotLayer } from './HotspotLayer';
 import { JointOverlay } from './JointOverlay';
 import { PosterButton } from './PosterButton';
@@ -31,9 +36,12 @@ const EFFECT_SOUNDS: Record<Effect, () => void> = {
   knock: playKnock,
   doorOpen: playDoor,
   doorSlam: playDoorSlam,
+  drink: playDrink,
+  radio: () => setRadio(true, true),
+  climb: () => playSteps(CLIMB_STEPS),
 };
 
-const ILLUSTRATIONS: Partial<Record<SceneId, typeof Arrival>> = {
+const ILLUSTRATIONS: Partial<Record<SceneId, ComponentType<SceneProps>>> = {
   arrival: Arrival,
   floor1: Entrance,
 };
@@ -76,7 +84,33 @@ export function SceneView({ state, dispatch }: Props) {
 
   const Illustration = ILLUSTRATIONS[state.sceneId];
 
-  const advance = () => dispatch({ type: 'advance' });
+  const drunk = effect === 'drink' || state.flags.includes(DRANK);
+  // Je höher es geht, desto stärker wirkt das Getränk.
+  const dizziness = !drunk ? 0 : state.sceneId === 'floor1' ? 0.6 : 1;
+
+  // Muss nach dem Effekt oben stehen, der das Radio hörbar einschaltet.
+  const radioOn = state.sceneId === 'floor1' && state.flags.includes(RADIO_ON);
+  useEffect(() => {
+    setRadio(radioOn);
+  }, [radioOn]);
+
+  const reducedMotion = useReducedMotion();
+  const stepKey = state.dialog && `${state.dialog.id}:${state.dialog.step}`;
+  const hold = reducedMotion ? 0 : (current?.step.hold ?? 0);
+  const [finishedHold, setFinishedHold] = useState<string | null>(null);
+  useEffect(() => {
+    if (!hold) return;
+    const timer = setTimeout(() => setFinishedHold(stepKey), hold);
+    return () => {
+      clearTimeout(timer);
+      setFinishedHold(null);
+    };
+  }, [hold, stepKey]);
+  const waiting = hold > 0 && finishedHold !== stepKey;
+
+  const advance = () => {
+    if (!waiting) dispatch({ type: 'advance' });
+  };
 
   return (
     <Stage
@@ -87,6 +121,7 @@ export function SceneView({ state, dispatch }: Props) {
             <TextPanel
               step={current.step}
               choices={current.choices}
+              waiting={waiting}
               onAdvance={advance}
               onChoose={(index) => dispatch({ type: 'choose', index })}
             />
@@ -104,38 +139,40 @@ export function SceneView({ state, dispatch }: Props) {
         </>
       }
     >
-      <Animated.View
-        key={state.sceneId}
-        entering={FadeIn.duration(900)}
-        style={StyleSheet.absoluteFill}
-      >
-        {scene.kind === 'empty' ? (
-          <EmptyScene
-            scene={scene}
-            onNext={() => dispatch({ type: 'nextScene' })}
-            onRestart={() => dispatch({ type: 'newGame' })}
-          />
-        ) : (
-          <>
-            {Illustration && <Illustration effect={effect} onSquall={playSquall} />}
-            {current ? (
-              // Auch ein Tippen in die Szene blättert weiter.
-              <Pressable
-                aria-hidden
-                tabIndex={-1}
-                onPress={advance}
-                style={[StyleSheet.absoluteFill, styles.backdrop]}
-              />
-            ) : (
-              <HotspotLayer
-                hotspots={scene.hotspots}
-                highlighted={highlighted}
-                onPress={(hotspotId) => dispatch({ type: 'tapHotspot', hotspotId })}
-              />
-            )}
-          </>
-        )}
-      </Animated.View>
+      <Dizzy strength={dizziness}>
+        <Animated.View
+          key={state.sceneId}
+          entering={FadeIn.duration(900)}
+          style={StyleSheet.absoluteFill}
+        >
+          {scene.kind === 'empty' ? (
+            <EmptyScene
+              scene={scene}
+              onNext={() => dispatch({ type: 'nextScene' })}
+              onRestart={() => dispatch({ type: 'newGame' })}
+            />
+          ) : (
+            <>
+              {Illustration && <Illustration effect={effect} flags={state.flags} onSquall={playSquall} />}
+              {current ? (
+                // Auch ein Tippen in die Szene blättert weiter.
+                <Pressable
+                  aria-hidden
+                  tabIndex={-1}
+                  onPress={advance}
+                  style={[StyleSheet.absoluteFill, styles.backdrop]}
+                />
+              ) : (
+                <HotspotLayer
+                  hotspots={scene.hotspots}
+                  highlighted={highlighted}
+                  onPress={(hotspotId) => dispatch({ type: 'tapHotspot', hotspotId })}
+                />
+              )}
+            </>
+          )}
+        </Animated.View>
+      </Dizzy>
     </Stage>
   );
 }

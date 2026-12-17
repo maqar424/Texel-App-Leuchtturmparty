@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
+import { renderSong } from './song';
+
 /**
  * Klang über die Web-Audio-API. Wind, Meer und Klopfen werden erzeugt, Schaf und Tür sind
  * Aufnahmen aus `public/sounds`. Ohne Web Audio bleibt alles still.
@@ -24,8 +26,11 @@ interface Engine {
   wind: { filter: BiquadFilterNode; gain: GainNode };
   howl: { filter: BiquadFilterNode; gain: GainNode };
   samples: Partial<Record<SampleName, Promise<AudioBuffer>>>;
+  song?: Promise<AudioBuffer>;
+  radio?: { gain: GainNode };
 }
 
+const RADIO_LEVEL = 0.34;
 const WIND = { gain: 0.16, frequency: 340 };
 /**
  * Wind und Meer je nach Ort: Lautstärke und Grenzfrequenz, Mauern schlucken die Höhen.
@@ -140,6 +145,12 @@ export function startSound() {
   document.addEventListener('click', () => {
     if (audible() && engine?.context.state !== 'running') apply();
   });
+  // Vorab erzeugen, damit das Radio später ohne Verzögerung loslegt.
+  const target = engine;
+  setTimeout(() => {
+    target.song ??= renderSong();
+    target.song.catch(() => {});
+  }, 1500);
   for (const name of Object.keys(SAMPLES) as SampleName[]) {
     loadSample(engine, name).catch((error) => console.warn('Geräusch nicht geladen:', error));
   }
@@ -252,6 +263,151 @@ export function playDoorSlam() {
   burst(0.03, 'lowpass', 330, 0.7, 0.5, 1.8);
   burst(0.09, 'bandpass', 2600, 9, 1, 0.07);
   burst(0.17, 'bandpass', 2100, 9, 0.6, 0.09);
+}
+
+/** Vier Schlucke, dann setzt das Glas auf dem Tisch auf. */
+export function playDrink() {
+  if (!engine || !audible()) return;
+  const { context, effects } = engine;
+  const start = context.currentTime + 0.1;
+
+  const tone = (at: number, from: number, to: number, level: number, duration: number) => {
+    const oscillator = context.createOscillator();
+    oscillator.frequency.setValueAtTime(from, at);
+    oscillator.frequency.exponentialRampToValueAtTime(to, at + duration);
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0.001, at);
+    gain.gain.exponentialRampToValueAtTime(level, at + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + duration);
+    oscillator.connect(gain).connect(effects);
+    oscillator.start(at);
+    oscillator.stop(at + duration);
+  };
+  for (let i = 0; i < 4; i++) {
+    const at = start + i * 0.36;
+    tone(at, 210 + i * 12, 520 + i * 25, 0.4, 0.1);
+    tone(at + 0.11, 330, 170, 0.28, 0.12);
+  }
+  const down = start + 1.75;
+  tone(down, 160, 80, 0.5, 0.12);
+  tone(down, 2350, 2330, 0.16, 0.35);
+  tone(down, 3870, 3850, 0.08, 0.22);
+}
+
+/**
+ * Schaltet das Radio ein oder aus. `warmUp`: Knacken, Sendersuche, dann leiert sich das Lied auf
+ * Tempo. Sonst läuft es einfach schon.
+ */
+export async function setRadio(on: boolean, warmUp = false) {
+  if (!engine) return;
+  const { context, effects, noise } = engine;
+  if (!on) {
+    engine.radio?.gain.gain.setTargetAtTime(0, context.currentTime, 0.4);
+    engine.radio = undefined;
+    return;
+  }
+  if (engine.radio) return;
+
+  const gain = context.createGain();
+  gain.gain.value = 0;
+  gain.connect(effects);
+  const radio = { gain };
+  engine.radio = radio;
+  const requested = context.currentTime;
+  try {
+    const buffer = await (engine.song ??= renderSong());
+    // Inzwischen kann schon jemand weitergegangen sein.
+    if (engine.radio !== radio) return;
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    // Gleichlaufschwankungen
+    for (const [frequency, depth] of [
+      [0.55, 0.007],
+      [5.3, 0.0018],
+    ]) {
+      const wow = context.createOscillator();
+      wow.frequency.value = frequency;
+      const amount = context.createGain();
+      amount.gain.value = depth;
+      wow.connect(amount).connect(source.playbackRate);
+      wow.start();
+    }
+    source.connect(gain);
+
+    if (!warmUp) {
+      gain.gain.setTargetAtTime(RADIO_LEVEL, context.currentTime, 0.4);
+      source.start();
+      return;
+    }
+    // Der Arm braucht einen Moment bis zum Knopf.
+    const at = Math.max(context.currentTime, requested + 1.1);
+    const click = context.createBufferSource();
+    click.buffer = noise;
+    const clickGain = context.createGain();
+    clickGain.gain.setValueAtTime(0.5, at);
+    clickGain.gain.exponentialRampToValueAtTime(0.001, at + 0.03);
+    click.connect(clickGain).connect(effects);
+    click.start(at);
+    click.stop(at + 0.03);
+
+    const tuning = context.createBufferSource();
+    tuning.buffer = noise;
+    const band = context.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 3;
+    band.frequency.setValueAtTime(700, at);
+    band.frequency.linearRampToValueAtTime(2400, at + 0.5);
+    band.frequency.linearRampToValueAtTime(1100, at + 1.1);
+    const tuningGain = context.createGain();
+    tuningGain.gain.setValueAtTime(0, at);
+    tuningGain.gain.linearRampToValueAtTime(0.3, at + 0.15);
+    tuningGain.gain.linearRampToValueAtTime(0, at + 1.4);
+    tuning.connect(band).connect(tuningGain).connect(effects);
+    tuning.start(at);
+    tuning.stop(at + 1.4);
+
+    gain.gain.setValueAtTime(0, at + 0.8);
+    gain.gain.linearRampToValueAtTime(RADIO_LEVEL, at + 1.8);
+    source.playbackRate.setValueAtTime(0.82, at + 0.8);
+    source.playbackRate.linearRampToValueAtTime(1, at + 2);
+    source.start(at + 0.8);
+  } catch (error) {
+    console.warn('Lied nicht erzeugt:', error);
+  }
+}
+
+/** Langsame, schwere Schritte auf Holz. Zeiten in Sekunden ab jetzt, passend zum Bild. */
+export function playSteps(times: number[]) {
+  if (!engine || !audible()) return;
+  const { context, effects, noise } = engine;
+  times.forEach((time, i) => {
+    const at = context.currentTime + time;
+    // Wird nach oben hin leiser.
+    const level = 0.7 - (0.45 * i) / times.length;
+    const thud = context.createOscillator();
+    thud.frequency.setValueAtTime(115 + (i % 2) * 12, at);
+    thud.frequency.exponentialRampToValueAtTime(58, at + 0.1);
+    const thudGain = context.createGain();
+    thudGain.gain.setValueAtTime(0.6 * level, at);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, at + 0.2);
+    thud.connect(thudGain).connect(effects);
+    thud.start(at);
+    thud.stop(at + 0.2);
+
+    const sole = context.createBufferSource();
+    sole.buffer = noise;
+    const wood = context.createBiquadFilter();
+    wood.type = 'bandpass';
+    wood.frequency.value = 520 + (i % 3) * 90;
+    wood.Q.value = 1.8;
+    const soleGain = context.createGain();
+    soleGain.gain.setValueAtTime(0.6 * level, at);
+    soleGain.gain.exponentialRampToValueAtTime(0.001, at + 0.09);
+    sole.connect(wood).connect(soleGain).connect(effects);
+    sole.start(at, i * 0.2);
+    sole.stop(at + 0.09);
+  });
 }
 
 /** Starke Böe: Das Rauschen schwillt an, darüber heult es kurz auf. */

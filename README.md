@@ -17,7 +17,7 @@ npm run typecheck
 
 - **Texte, Auswahlen, Hotspots:** `src/content/story.ts`. Die Tests prüfen, ob alle Verweise stimmen.
 - **Illustrationen:** `src/scenes/`, Zeichenfläche 900 × 1600. Hotspots benutzen dieselben Koordinaten.
-- **Klang:** `src/audio/sound.ts`. Wind, Meer und Klopfen werden im Code erzeugt, Aufnahmen liegen in `public/sounds/`
+- **Klang:** `src/audio/sound.ts`. Wind, Meer, Klopfen usw. werden im Code erzeugt, das Radiolied ist eine eigene Komposition in `src/audio/song.ts`, Aufnahmen liegen in `public/sounds/`
 - **Farben und Schriften:** `src/theme.ts`
 - **App-Icons:** Vorlage in `scripts/make-icons.mjs`, dann `npm run icons`
 

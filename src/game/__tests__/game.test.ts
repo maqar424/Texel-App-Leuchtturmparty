@@ -1,4 +1,4 @@
-import { story } from '../../content/story';
+import { CHAIR_EMPTY, RADIO_ON, story } from '../../content/story';
 import { STAGE } from '../../theme';
 import { currentStep, newGame, reducer } from '../reducer';
 import { parseSave, serializeSave } from '../storage';
@@ -51,7 +51,9 @@ describe('story.ts', () => {
   it('verweist nur auf vorhandene Dialoge und Merker', () => {
     const dialogs = Object.values(story.dialogs);
     const refs = dialogs.flatMap((d) => (d.choices ?? []).flatMap((c) => c.dialog ?? []));
-    const settable = new Set(dialogs.flatMap((d) => d.setFlags ?? []));
+    const settable = new Set(
+      dialogs.flatMap((d) => [...(d.setFlags ?? []), ...d.steps.flatMap((s) => s.setFlag ?? [])]),
+    );
     for (const scene of Object.values(story.scenes)) {
       if (scene.kind !== 'illustrated') continue;
       refs.push(scene.intro);
@@ -69,6 +71,19 @@ describe('story.ts', () => {
       expect(d.steps.length).toBeGreaterThan(0);
       if (d.choices) expect(d.setFlags ?? d.goTo).toBeUndefined();
     }
+  });
+});
+
+describe('Etage 1', () => {
+  it('merkt sich Radio und leeren Stuhl, sobald es so weit ist', () => {
+    let s: GameState = { sceneId: 'floor1', flags: [], dialog: { id: 'floor1.intro', step: 0 } };
+    const seen: string[][] = [];
+    while (s.dialog) {
+      seen.push(s.flags);
+      s = reducer(s, { type: 'advance' });
+    }
+    expect(seen[0]).toEqual([]);
+    expect(s.flags).toEqual([RADIO_ON, CHAIR_EMPTY]);
   });
 });
 
@@ -100,11 +115,11 @@ describe('Spielstand', () => {
     '',
     'kaputt{',
     'null',
-    '{"version":2}',
-    '{"version":1,"state":{"sceneId":"arrival","flags":[],"dialog":null}}',
-    '{"version":2,"state":{"sceneId":"keller","flags":[],"dialog":null}}',
-    '{"version":2,"state":{"sceneId":"arrival","flags":[1],"dialog":null}}',
-    '{"version":2,"state":{"sceneId":"arrival","flags":[],"dialog":{"id":"arrival.intro","step":99}}}',
+    '{"version":3}',
+    '{"version":2,"state":{"sceneId":"arrival","flags":[],"dialog":null}}',
+    '{"version":3,"state":{"sceneId":"keller","flags":[],"dialog":null}}',
+    '{"version":3,"state":{"sceneId":"arrival","flags":[1],"dialog":null}}',
+    '{"version":3,"state":{"sceneId":"arrival","flags":[],"dialog":{"id":"arrival.intro","step":99}}}',
   ])('verwirft ungültige Daten: %s', (raw) => {
     expect(parseSave(raw)).toBeNull();
   });
