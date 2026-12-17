@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { colors, STAGE } from '../theme';
+import { SoundButton } from './SoundButton';
 
 interface Props {
   children: ReactNode;
@@ -22,7 +23,10 @@ export function Stage({ children, footer }: Props) {
 
   return (
     <View style={styles.root}>
-      <View style={[styles.scene, { width, height }]}>{children}</View>
+      <View style={[styles.scene, { width, height }]}>
+        {children}
+        <SoundButton />
+      </View>
       <View style={[styles.footer, { width }]}>{footer}</View>
     </View>
   );

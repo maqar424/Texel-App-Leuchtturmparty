@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedProps,
+  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
@@ -12,6 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Effect } from '../game/types';
 import { colors, STAGE } from '../theme';
@@ -618,7 +620,13 @@ const Gulls = memo(function Gulls({ clock }: { clock: Clock }) {
   );
 });
 
-export function Arrival({ effect }: { effect?: Effect }) {
+interface ArrivalProps {
+  effect?: Effect;
+  /** Wird gerufen, sobald eine starke Böe ins Bild zieht. */
+  onSquall?: () => void;
+}
+
+export function Arrival({ effect, onSquall }: ArrivalProps) {
   const reducedMotion = useReducedMotion();
   const clock = useClock();
   const drift = useSharedValue(0);
@@ -636,7 +644,7 @@ export function Arrival({ effect }: { effect?: Effect }) {
 
   useEffect(() => {
     if (reducedMotion) return;
-    if (effect === 'bleat') {
+    if (effect === 'bleat' || effect === 'longBleat') {
       bleat.value = withSequence(
         withTiming(1, { duration: 110 }),
         withTiming(0.4, { duration: 90 }),
@@ -649,6 +657,13 @@ export function Arrival({ effect }: { effect?: Effect }) {
       shake.value = withSequence(...thud, ...thud, ...thud);
     }
   }, [bleat, effect, reducedMotion, shake]);
+
+  useAnimatedReaction(
+    () => squall(clock.value, 0) > 0,
+    (blowing, before) => {
+      if (blowing && before === false && onSquall) scheduleOnRN(onSquall);
+    },
+  );
 
   const fogStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: `${-8 + drift.value * 16}%` }],

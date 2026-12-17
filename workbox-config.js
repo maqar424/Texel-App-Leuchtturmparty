@@ -1,6 +1,6 @@
 module.exports = {
   globDirectory: 'dist/',
-  globPatterns: ['**/*.{html,js,json,ico,png,ttf}'],
+  globPatterns: ['**/*.{html,js,json,ico,png,ttf,wav}'],
   // Expo legt die Schriften unter dist/assets/node_modules ab. Der Standardwert
   // von Workbox ("**/node_modules/**") würde sie aus dem Offline-Cache werfen.
   globIgnores: ['metadata.json', 'sw.js'],

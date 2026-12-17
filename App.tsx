@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useReducer, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { loadMuted, startSound } from './src/audio/sound';
 import { SceneView } from './src/components/SceneView';
 import { TitleScreen } from './src/components/TitleScreen';
 import { newGame, reducer } from './src/game/reducer';
@@ -27,7 +28,7 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    loadGame().then(setSave);
+    Promise.all([loadGame(), loadMuted()]).then(([game]) => setSave(game));
   }, []);
 
   useEffect(() => {
@@ -45,12 +46,14 @@ export default function App() {
         ) : (
           <TitleScreen
             onNewGame={() => {
+              startSound();
               dispatch({ type: 'newGame' });
               setPlaying(true);
             }}
             onContinue={
               save
                 ? () => {
+                    startSound();
                     dispatch({ type: 'load', state: save });
                     setPlaying(true);
                   }

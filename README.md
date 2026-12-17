@@ -17,8 +17,11 @@ npm run typecheck
 
 - **Texte, Auswahlen, Hotspots:** `src/content/story.ts`. Die Tests prüfen, ob alle Verweise stimmen.
 - **Illustrationen:** `src/scenes/`, Zeichenfläche 900 × 1600. Hotspots benutzen dieselben Koordinaten.
+- **Klang:** `src/audio/sound.ts`. Wind, Meer und Klopfen werden im Code erzeugt, Aufnahmen liegen in `public/sounds/`
 - **Farben und Schriften:** `src/theme.ts`
 - **App-Icons:** Vorlage in `scripts/make-icons.mjs`, dann `npm run icons`
+
+Die Aufnahmen sind gemeinfrei (Public Domain) und stammen von Wikimedia Commons, zugeschnitten und gefiltert: [Sheep bleating](https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg) von earthcalling, [Door handle creaking](https://commons.wikimedia.org/wiki/File:Door_handle_creaking.ogg) von stephan.
 
 Passen alte Spielstände nach einer Änderung nicht mehr, `VERSION` in `src/game/storage.ts` erhöhen.
 

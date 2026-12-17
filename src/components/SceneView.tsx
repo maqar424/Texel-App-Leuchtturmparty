@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { playBleat, playDoor, playKnock, playLongBleat, playSquall, setAmbience } from '../audio/sound';
 import { story } from '../content/story';
 import { currentStep } from '../game/reducer';
-import type { GameAction, GameState } from '../game/types';
+import type { Effect, GameAction, GameState } from '../game/types';
 import { Arrival } from '../scenes/Arrival';
 import { EmptyScene } from '../scenes/EmptyScene';
 import { HotspotLayer } from './HotspotLayer';
@@ -14,6 +15,13 @@ import { Stage } from './Stage';
 import { TextPanel } from './TextPanel';
 
 const HIGHLIGHT_MS = 1600;
+
+const EFFECT_SOUNDS: Record<Effect, () => void> = {
+  bleat: playBleat,
+  longBleat: playLongBleat,
+  knock: playKnock,
+  doorOpen: playDoor,
+};
 
 interface Props {
   state: GameState;
@@ -30,6 +38,19 @@ export function SceneView({ state, dispatch }: Props) {
     const timer = setTimeout(() => setHighlighted(false), HIGHLIGHT_MS);
     return () => clearTimeout(timer);
   }, [highlighted]);
+
+  // Einmal je Effekt: Die Tür bleibt über mehrere Textschritte offen, knarrt aber nur beim Öffnen.
+  const effect = current?.step.effect;
+  const lastEffect = useRef<Effect>(undefined);
+  useEffect(() => {
+    if (effect && effect !== lastEffect.current) EFFECT_SOUNDS[effect]();
+    lastEffect.current = effect;
+  }, [effect]);
+
+  const outdoors = scene.kind === 'illustrated';
+  useEffect(() => {
+    setAmbience(outdoors);
+  }, [outdoors]);
 
   const advance = () => dispatch({ type: 'advance' });
 
@@ -73,7 +94,7 @@ export function SceneView({ state, dispatch }: Props) {
         ) : (
           <>
             {/* Bisher gibt es nur eine Illustration. Weitere Szenen hier zuordnen. */}
-            <Arrival effect={current?.step.effect} />
+            <Arrival effect={effect} onSquall={playSquall} />
             {current ? (
               // Auch ein Tippen in die Szene blättert weiter.
               <Pressable

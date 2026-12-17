@@ -3,7 +3,7 @@ export type SceneId = 'arrival' | 'floor1' | 'floor2' | 'floor3' | 'ending';
 export type Speaker = 'narrator' | 'thought' | 'sheep';
 
 /** Kleine Inszenierung, die eine Szene zu einem Textschritt zeigen kann. */
-export type Effect = 'bleat' | 'knock' | 'doorOpen';
+export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen';
 
 export interface Step {
   speaker: Speaker;

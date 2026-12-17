@@ -69,6 +69,16 @@ test('Neuladen mitten im Spiel behält den Stand', async ({ page }) => {
   await expect(button(page, 'Joint anbieten')).toBeVisible();
 });
 
+test('Ton lässt sich ausschalten, auch über das Neuladen hinaus', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Ton ausschalten').click();
+  await button(page, 'Neues Spiel').click();
+  await expect(button(page, 'Ton einschalten')).toBeVisible();
+  await page.reload();
+  await button(page, 'Ton einschalten').click();
+  await expect(button(page, 'Ton ausschalten')).toBeVisible();
+});
+
 test('startet offline nach dem ersten Besuch, samt Schriften', async ({ page, context }) => {
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -76,6 +86,7 @@ test('startet offline nach dem ersten Besuch, samt Schriften', async ({ page, co
   await page.reload();
   await button(page, 'Neues Spiel').click();
   await expect(panel(page)).toContainText('Texel, letztes Licht.');
+  expect(await page.evaluate(async () => (await fetch('/sounds/bleat.wav')).ok)).toBe(true);
   const failedFonts = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].filter((f) => f.status === 'error').length;
