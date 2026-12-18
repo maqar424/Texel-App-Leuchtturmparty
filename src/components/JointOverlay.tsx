@@ -13,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 
-import { FETCH_MS, GULL_MS, JOINT_FETCHED, JOINT_LIT, JOINT_STOLEN, LIGHT_MS } from '../content/story';
+import { DANCE_MS, FETCH_MS, GULL_MS, JOINT_FETCHED, JOINT_LIT, JOINT_STOLEN, LIGHT_MS } from '../content/story';
 import type { Effect } from '../game/types';
 import { colors } from '../theme';
 
@@ -23,7 +23,10 @@ const HEIGHT = 105;
 const TIP = { x: 20, y: 34 };
 const PUFFS = [0, 1, 2];
 const PUFF_DURATION = 4200;
-const THUMB = '#437F80';
+const PALM = '#9C6A4C';
+const FINGER = '#BE8A67';
+const THUMB = '#D09C77';
+const NAIL = '#EBC9AE';
 const finger = { strokeWidth: 34, strokeLinecap: 'round', fill: 'none' } as const;
 
 function Puff({ index }: { index: number }) {
@@ -51,15 +54,28 @@ function Puff({ index }: { index: number }) {
 }
 
 /** Was gerade mit dem Joint passiert. */
-export type JointPhase = 'burning' | 'stealing' | 'gone' | 'fetching' | 'unlit' | 'lighting';
+export type JointPhase = 'burning' | 'dancing' | 'stealing' | 'gone' | 'fetching' | 'unlit' | 'lighting';
 
 export function jointPhase(effect: Effect | undefined, flags: string[]): JointPhase {
   if (effect === 'gull') return 'stealing';
   if (effect === 'newJoint') return 'fetching';
   if (effect === 'light') return 'lighting';
+  if (effect === 'dance') return 'dancing';
   if (!flags.includes(JOINT_STOLEN) || flags.includes(JOINT_LIT)) return 'burning';
   return flags.includes(JOINT_FETCHED) ? 'unlit' : 'gone';
 }
+
+/** Haltungen der Hand beim Tanzen: x, y, Drehung. */
+const MOVES: [number, number, number][] = [
+  [0, 0, 0],
+  [-30, -70, -18],
+  [-30, -70, -18],
+  [0, 0, 0],
+  [24, -40, 14],
+  [24, -40, 14],
+  [0, 0, 0],
+  [-30, -70, -18],
+];
 
 /** Moment des Zugriffs als Anteil von `GULL_MS`. */
 const GRAB = 0.4;
@@ -131,6 +147,7 @@ export function JointOverlay({ phase }: { phase: JointPhase }) {
   const dip = useSharedValue(0);
   const flame = useSharedValue(0);
   const ember = useSharedValue(1);
+  const dance = useSharedValue(0);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -142,13 +159,15 @@ export function JointOverlay({ phase }: { phase: JointPhase }) {
     flight.value = 0;
     dip.value = 0;
     flame.value = 0;
-    ember.value = phase === 'burning' ? 1 : 0;
+    dance.value = 0;
+    ember.value = phase === 'burning' || phase === 'dancing' ? 1 : 0;
     if (reducedMotion) {
       if (phase === 'stealing') flight.value = 1;
       if (phase === 'fetching') dip.value = 1;
       if (phase === 'lighting') ember.value = 1;
       return;
     }
+    if (phase === 'dancing') dance.value = withTiming(1, { duration: DANCE_MS, easing: linear });
     if (phase === 'stealing') flight.value = withTiming(1, { duration: GULL_MS, easing: linear });
     if (phase === 'fetching') {
       dip.value = withTiming(1, { duration: FETCH_MS * 0.9, easing: linear });
@@ -166,7 +185,7 @@ export function JointOverlay({ phase }: { phase: JointPhase }) {
       );
       ember.value = withDelay(LIGHT_MS * 0.5, withTiming(1, { duration: 500 }));
     }
-  }, [dip, ember, flame, flight, phase, reducedMotion]);
+  }, [dance, dip, ember, flame, flight, phase, reducedMotion]);
 
   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value * ember.value }));
   const handStyle = useAnimatedStyle(() => {
@@ -175,8 +194,14 @@ export function JointOverlay({ phase }: { phase: JointPhase }) {
       flight.value > GRAB && flight.value < 1 ? Math.exp(-(flight.value - GRAB) * 9) * 14 : 0;
     const away = Math.sin(Math.PI * Math.min(1, dip.value));
     const rummage = away > 0.8 ? 5 * Math.sin(dip.value * 60) : 0;
+    // Beim Tanzen ruckt sie von Haltung zu Haltung, wie beim Seemann.
+    const step = dance.value > 0 && dance.value < 1 ? MOVES[Math.floor(dance.value * MOVES.length)] : MOVES[0];
     return {
-      transform: [{ translateX: 20 * away }, { translateY: 150 * away + jerk + rummage }],
+      transform: [
+        { translateX: 20 * away + step[0] },
+        { translateY: 150 * away + jerk + rummage + step[1] },
+        { rotate: `${step[2]}deg` },
+      ],
     };
   });
   const jointStyle = useAnimatedStyle(() => {
@@ -196,14 +221,14 @@ export function JointOverlay({ phase }: { phase: JointPhase }) {
     transform: [{ scaleY: flame.value * (1 + 0.12 * Math.sin(glow.value * 60)) }, { scaleX: 0.6 + 0.4 * flame.value }],
   }));
 
-  const smoking = phase === 'burning';
+  const smoking = phase === 'burning' || phase === 'dancing';
   return (
     <View style={styles.root} aria-hidden testID="joint">
       {smoking && PUFFS.map((index) => <Puff key={index} index={index} />)}
       <Animated.View style={[styles.fill, handStyle]}>
         <Picture>
           {/* Zeigefinger liegt hinter dem Joint */}
-          <Path d="M320 64 Q252 52 188 92" {...finger} stroke={colors.petrolLight} />
+          <Path d="M320 64 Q252 52 188 92" {...finger} stroke={FINGER} />
         </Picture>
       </Animated.View>
       <Animated.View style={[styles.fill, phase === 'stealing' || phase === 'gone' ? null : handStyle]}>
@@ -230,11 +255,11 @@ export function JointOverlay({ phase }: { phase: JointPhase }) {
       <Animated.View style={[styles.fill, handStyle]}>
         <Picture>
           {/* Handfläche, eingerollte Finger, darüber der Daumen */}
-          <Path d="M320 62 Q262 62 232 92 V150 L320 180 Z" fill={colors.petrol} />
-          <Path d="M320 184 Q280 188 258 174" {...finger} stroke={colors.petrol} />
-          <Path d="M320 156 Q270 166 240 148" {...finger} stroke={colors.petrolLight} />
+          <Path d="M320 62 Q262 62 232 92 V150 L320 180 Z" fill={PALM} />
+          <Path d="M320 184 Q280 188 258 174" {...finger} stroke={PALM} />
+          <Path d="M320 156 Q270 166 240 148" {...finger} stroke={FINGER} />
           <Path d="M320 112 Q250 136 194 120" {...finger} stroke={THUMB} />
-          <Ellipse cx={189} cy={116} rx={11} ry={7} rotation={16} origin="189, 116" fill={colors.cream} />
+          <Ellipse cx={189} cy={116} rx={11} ry={7} rotation={16} origin="189, 116" fill={NAIL} />
         </Picture>
       </Animated.View>
       {phase === 'lighting' && (

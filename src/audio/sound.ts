@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
-import { renderSong } from './song';
+import { DANCE_BEATS } from '../scenes/tempo';
+import { renderSong, SONG_BEAT } from './song';
 
 /**
  * Klang über die Web-Audio-API. Wind, Meer und Klopfen werden erzeugt, Schaf und Tür sind
@@ -28,14 +29,20 @@ interface Engine {
   howl: { filter: BiquadFilterNode; gain: GainNode };
   samples: Partial<Record<SampleName, Promise<AudioBuffer>>>;
   song?: Promise<AudioBuffer>;
-  radio?: { gain: GainNode; walls: BiquadFilterNode };
+  radio?: {
+    where: keyof typeof RADIO;
+    gain: GainNode;
+    walls: BiquadFilterNode;
+    source?: AudioBufferSourceNode;
+  };
 }
 
 const RADIO_LEVEL = 0.34;
 /** Das Radio im selben Raum oder durch den Dielenboden gehört. */
 const RADIO = {
-  near: { level: RADIO_LEVEL, cutoff: 12000 },
-  below: { level: 0.17, cutoff: 620 },
+  near: { level: RADIO_LEVEL, cutoff: 12000, speed: 1 },
+  // Oben läuft das Lied schneller, lauter und satter, genau im Takt des Tänzers.
+  party: { level: 0.6, cutoff: 4200, speed: SONG_BEAT * (DANCE_BEATS / 24) },
 } as const;
 const WIND = { gain: 0.16, frequency: 340 };
 /**
@@ -312,10 +319,14 @@ export async function setRadio(where: keyof typeof RADIO | 'off', warmUp = false
     engine.radio = undefined;
     return;
   }
-  const { level, cutoff } = RADIO[where];
+  const { level, cutoff, speed } = RADIO[where];
   if (engine.radio) {
     // Beim Einschalten läuft noch die Rampe, sie endet ohnehin auf `near`.
     if (where === 'near') return;
+    engine.radio.where = where;
+    const rate = engine.radio.source?.playbackRate;
+    rate?.cancelScheduledValues(context.currentTime);
+    rate?.setTargetAtTime(speed, context.currentTime, 0.5);
     engine.radio.gain.gain.cancelScheduledValues(context.currentTime);
     engine.radio.gain.gain.setTargetAtTime(level, context.currentTime, 0.4);
     engine.radio.walls.frequency.setTargetAtTime(cutoff, context.currentTime, 0.4);
@@ -328,7 +339,7 @@ export async function setRadio(where: keyof typeof RADIO | 'off', warmUp = false
   walls.type = 'lowpass';
   walls.frequency.value = cutoff;
   gain.connect(walls).connect(effects);
-  const radio = { gain, walls };
+  const radio: NonNullable<Engine['radio']> = { where, gain, walls };
   engine.radio = radio;
   const requested = context.currentTime;
   try {
@@ -338,6 +349,7 @@ export async function setRadio(where: keyof typeof RADIO | 'off', warmUp = false
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
+    radio.source = source;
     // Gleichlaufschwankungen
     for (const [frequency, depth] of [
       [0.55, 0.007],
@@ -352,8 +364,10 @@ export async function setRadio(where: keyof typeof RADIO | 'off', warmUp = false
     }
     source.connect(gain);
 
-    if (!warmUp) {
-      gain.gain.setTargetAtTime(level, context.currentTime, 0.4);
+    // Auch, wenn man während des Wartens schon weitergegangen ist.
+    if (!warmUp || radio.where !== where) {
+      source.playbackRate.value = RADIO[radio.where].speed;
+      gain.gain.setTargetAtTime(RADIO[radio.where].level, context.currentTime, 0.4);
       source.start();
       return;
     }

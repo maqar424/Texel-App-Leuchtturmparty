@@ -19,6 +19,7 @@ const SPEAKER_NAMES: Record<Speaker, string | null> = {
   player: 'Du',
   sheep: 'Bockhard das Schaf',
   captain: 'Kapitän',
+  sailor: 'Tänzer',
 };
 
 export function TextPanel({ step, choices, waiting, onAdvance, onChoose }: Props) {

@@ -7,6 +7,8 @@ const SAMPLE_RATE = 24000;
 /** Zwölf Triolenachtel je Takt. */
 const EIGHTH = 0.285;
 const BAR = 12 * EIGHTH;
+/** Länge eines Schlags in Sekunden. */
+export const SONG_BEAT = 3 * EIGHTH;
 
 type Chord = { bass: number; notes: number[] };
 const C: Chord = { bass: 36, notes: [60, 64, 67] };

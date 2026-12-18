@@ -44,6 +44,15 @@ async function visitFloor2(page: Page) {
 
   await button(page, 'Zurück nach drinnen').click();
   await panel(page).click();
+
+  // Drinnen wartet der Kapitän, der Tänzer duldet kein Nein.
+  await readUntil(page, 'Du. Tanzen. Jetzt.');
+  await readUntil(page, 'Hier bin ich wohl beliebt.');
+  await button(page, 'Lieber nicht').click();
+  await readUntil(page, 'Tradition ist Tradition.');
+  await button(page, 'Mittanzen').click();
+  await readUntil(page, 'Die mögen mich echt.');
+  await panel(page).click();
   await button(page, 'Leiter nach oben').click();
   await button(page, 'Hochklettern').click();
   await readUntil(page, 'Leiterheizung');

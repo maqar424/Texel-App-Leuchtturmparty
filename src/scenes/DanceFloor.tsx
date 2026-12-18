@@ -15,7 +15,10 @@ import {
   WOOD,
   WOOD_DARK,
 } from './Entrance';
+import { CAPTAIN_HERE } from '../content/story';
+import { Captain } from './Entrance';
 import { Cutout, Grain, Layer, place, type SceneProps } from './sprites';
+import { DANCE_BEATS } from './tempo';
 import { useClock, useOnSquall, wave, type Clock } from './wind';
 
 /** Kaltes, immer gleiches Scheinwerferlicht. */
@@ -106,8 +109,8 @@ const SPOT_BOX = { x: 0, y: 0, width: STAGE.width * 2, height: STAGE.height };
 
 const Spots = memo(function Spots({ clock }: { clock: Clock }) {
   const style = useAnimatedStyle(() => ({
-    // Eine Umdrehung je Minute.
-    transform: [{ translateX: `${-50 * ((clock.value / 2.5) % 1)}%` }],
+    // Eine Umdrehung alle 30 Sekunden.
+    transform: [{ translateX: `${-50 * ((clock.value / 1.25) % 1)}%` }],
   }));
   return (
     <Animated.View style={[place(SPOT_BOX), style]}>
@@ -139,8 +142,8 @@ const MERIDIANS = 9;
 /** Halber Längenkreis, der von links nach rechts über die Kugel wandert. */
 function Meridian({ clock, index }: { clock: Clock; index: number }) {
   const style = useAnimatedStyle(() => {
-    // Eine halbe Umdrehung zeigt alle Längenkreise, also 5 halbe Umdrehungen je Schleife.
-    const turn = ((clock.value / 2.5) * 2 + index / MERIDIANS) % 1;
+    // Eine halbe Umdrehung zeigt alle Längenkreise.
+    const turn = ((clock.value / 1.25) * 2 + index / MERIDIANS) % 1;
     return { transform: [{ scaleX: Math.sin((turn - 0.5) * Math.PI) }] };
   });
   return (
@@ -228,13 +231,10 @@ const POSES = [
   { la: 0, lf: 0, ra: 0, rf: 0, head: 0, x: 0 },
   { la: 0, lf: 0, ra: 0, rf: 0, head: 0, x: 0 },
 ];
-/** Im Tempo des Liedes von unten. Geht in der Schleife ganzzahlig auf. */
-const BEATS = 28;
-
 /** Springt ruckartig von Haltung zu Haltung und friert dazwischen ein. */
 function pose(clock: number, key: keyof (typeof POSES)[number]) {
   'worklet';
-  const beat = clock * BEATS;
+  const beat = clock * DANCE_BEATS;
   const index = Math.floor(beat) % POSES.length;
   const part = Math.min(1, (beat % 1) / 0.17);
   const before = POSES[(index + POSES.length - 1) % POSES.length][key];
@@ -342,7 +342,7 @@ const Shade = memo(function Shade() {
 });
 
 /** Etage 2: leere Tanzfläche mit Treppe, Leiter und Ausgang zum Balkon. */
-export function DanceFloor({ onSquall }: SceneProps) {
+export function DanceFloor({ flags, onSquall }: SceneProps) {
   const clock = useClock();
   useOnSquall(clock, onSquall);
   return (
@@ -352,6 +352,8 @@ export function DanceFloor({ onSquall }: SceneProps) {
       <Spots clock={clock} />
       <DiscoBall clock={clock} />
       <Dancer clock={clock} />
+      {/* Hat sein Fass mit hochgebracht. */}
+      {flags?.includes(CAPTAIN_HERE) && <Captain clock={clock} at={{ x: 700, y: 1250, scale: 0.95 }} />}
       <Shade />
       <Grain />
     </Animated.View>

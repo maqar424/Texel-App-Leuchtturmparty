@@ -24,6 +24,7 @@ import type { Effect, GameAction, GameState, SceneId } from '../game/types';
 import { Arrival } from '../scenes/Arrival';
 import { Balcony } from '../scenes/Balcony';
 import { DanceFloor } from '../scenes/DanceFloor';
+import { DANCE_BEATS } from '../scenes/tempo';
 import { EmptyScene } from '../scenes/EmptyScene';
 import { CLIMB_STEPS, Entrance } from '../scenes/Entrance';
 import type { SceneProps } from '../scenes/sprites';
@@ -48,6 +49,7 @@ const EFFECT_SOUNDS: Record<Effect, () => void> = {
   gull: playGull,
   newJoint: playRustle,
   light: playLighter,
+  dance: () => playSteps(Array.from({ length: 6 }, (_, i) => 0.3 + (i * 24) / DANCE_BEATS)),
 };
 
 const ILLUSTRATIONS: Partial<Record<SceneId, ComponentType<SceneProps>>> = {
@@ -102,7 +104,7 @@ export function SceneView({ state, dispatch }: Props) {
   // Muss nach dem Effekt oben stehen, der das Radio hörbar einschaltet.
   const radio =
     state.sceneId === 'floor2'
-      ? 'below'
+      ? 'party'
       : state.sceneId === 'floor1' && state.flags.includes(RADIO_ON)
         ? 'near'
         : 'off';
@@ -125,7 +127,12 @@ export function SceneView({ state, dispatch }: Props) {
   const waiting = hold > 0 && finishedHold !== stepKey;
 
   const timed = scene.kind === 'illustrated' && !state.dialog ? scene.timed : undefined;
-  const timeout = timed && !state.flags.includes(timed.unless) ? timed.after : null;
+  const timeout =
+    timed &&
+    !state.flags.includes(timed.unless) &&
+    (!timed.requires || state.flags.includes(timed.requires))
+      ? timed.after
+      : null;
   useEffect(() => {
     if (timeout === null) return;
     const timer = setTimeout(() => dispatch({ type: 'timeUp' }), timeout);
@@ -188,7 +195,9 @@ export function SceneView({ state, dispatch }: Props) {
                 />
               ) : (
                 <HotspotLayer
-                  hotspots={scene.hotspots}
+                  hotspots={scene.hotspots.filter(
+                    (h) => !h.requires || state.flags.includes(h.requires),
+                  )}
                   highlighted={highlighted}
                   onPress={(hotspotId) => dispatch({ type: 'tapHotspot', hotspotId })}
                 />

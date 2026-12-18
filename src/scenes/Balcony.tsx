@@ -78,14 +78,62 @@ function Glitter({ clock, y, width, phase }: { clock: Clock } & (typeof GLITTER)
   );
 }
 
-const Land = memo(function Land() {
+/** Fußspuren vom Weg hierher, zur Tür hin größer. Es sind nur deine. */
+const TRACKS = Array.from({ length: 13 }, (_, i) => {
+  const t = i / 12;
+  return {
+    x: 690 - 130 * t + 34 * Math.sin(t * 5) + (i % 2 ? 1 : -1) * (5 + 6 * t),
+    y: 946 + 168 * t,
+    s: 0.5 + 0.7 * t,
+  };
+});
+
+/** Strandhafer auf dem Dünenkamm. */
+const DUNE_GRASS = [
+  { x: 360, y: 1102, h: 34 },
+  { x: 430, y: 1072, h: 42 },
+  { x: 500, y: 1046, h: 48 },
+  { x: 560, y: 1032, h: 40 },
+  { x: 620, y: 1026, h: 52 },
+  { x: 690, y: 1018, h: 46 },
+  { x: 760, y: 1016, h: 54 },
+  { x: 830, y: 1026, h: 44 },
+  { x: 880, y: 1040, h: 38 },
+];
+
+/** Strand im Mondlicht: Brandungssaum, nasser Sand, trockener Sand mit Rippeln. */
+const Beach = memo(function Beach() {
   return (
     <Layer>
-      <Path d="M0 905 Q140 870 300 915 Q470 955 640 915 Q780 880 900 905 V1600 H0 Z" fill="#1F4147" />
-      <Path d="M0 985 Q170 1010 330 1052 Q560 1100 900 985 V1600 H0 Z" fill="#17343B" />
-      {/* Der Weg, über den du gekommen bist */}
-      <Path d="M520 1080 Q600 1030 560 985 Q530 950 600 925 L622 926 Q566 955 600 990 Q650 1040 590 1090 Z" fill="#4D6460" />
-      <Path d="M0 1180 Q300 1100 900 1190 V1600 H0 Z" fill="#102831" />
+      <Path d="M0 892 Q140 866 300 900 Q470 934 640 900 Q780 872 900 892 V1600 H0 Z" fill={colors.cream} />
+      <Path d="M0 900 Q140 874 300 908 Q470 942 640 908 Q780 880 900 900 V1600 H0 Z" fill="#6F6A58" />
+      <Path d="M0 930 Q150 906 310 936 Q480 966 650 934 Q780 910 900 930 V1600 H0 Z" fill="#A3966F" />
+      <Path d="M0 1010 Q170 1030 330 1066 Q560 1108 900 1006 V1600 H0 Z" fill="#8E8160" />
+      <G stroke="#8E8160" strokeWidth={4} strokeLinecap="round" fill="none">
+        <Path d="M130 960 Q190 950 250 964 M420 990 Q490 1000 550 988 M720 962 Q790 948 860 960 M150 1000 Q190 994 230 1004" />
+      </G>
+      <G stroke="#76694E" strokeWidth={4} strokeLinecap="round" fill="none">
+        <Path d="M160 1086 Q220 1078 270 1094 M440 1116 Q520 1120 590 1106 M700 1074 Q770 1060 850 1066 M780 1108 Q830 1098 880 1102" />
+      </G>
+      {TRACKS.map(({ x, y, s }, i) => (
+        <Ellipse key={i} cx={x} cy={y} rx={5 * s} ry={8 * s} fill="#5E543F" />
+      ))}
+      {/* Düne direkt unter dem Turm, mit Strandhafer */}
+      <Path d="M0 1150 Q150 1128 300 1120 Q470 1040 640 1022 Q790 1010 900 1050 V1600 H0 Z" fill="#7C7052" />
+      <Path d="M640 1022 Q790 1010 900 1050 V1600 H560 Q700 1300 640 1022 Z" fill="#5F5640" />
+      <Path d="M300 1120 Q470 1040 640 1022 Q520 1060 420 1130 Z" fill="#A3966F" opacity={0.5} />
+      <G stroke="#4E5A3F" strokeWidth={4} strokeLinecap="round" fill="none">
+        {DUNE_GRASS.map(({ x, y, h }, i) => (
+          <Path key={i} d={`M${x} ${y} q-6 ${-h * 0.6} -14 ${-h} M${x + 4} ${y} q2 ${-h * 0.7} 10 ${-h * 0.9} M${x + 2} ${y} v${-h * 0.8}`} />
+        ))}
+      </G>
+      {/* Muscheln und Treibholz */}
+      <G fill={colors.cream}>
+        <Circle cx={462} cy={958} r={4} />
+        <Circle cx={190} cy={1042} r={4} />
+        <Circle cx={806} cy={1032} r={5} />
+      </G>
+      <Path d="M760 1000 L836 988 M792 995 L806 980" stroke="#4A4130" strokeWidth={7} strokeLinecap="round" />
     </Layer>
   );
 });
@@ -173,7 +221,7 @@ export function Balcony({ effect, flags, onSquall }: SceneProps) {
         <Gull clock={clock} x={560} y={330} s={1} rangeX={150} rangeY={50} phase={0.2} ember />
       )}
       <Gull clock={clock} x={770} y={600} s={0.5} rangeX={-70} rangeY={22} phase={0.9} />
-      <Land />
+      <Beach />
       <Animated.View style={place(SHEEP_BOX)}>
         <Sheep clock={clock} />
       </Animated.View>

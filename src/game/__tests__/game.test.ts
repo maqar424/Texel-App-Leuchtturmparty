@@ -1,5 +1,6 @@
 import {
   CHAIR_EMPTY,
+  DANCED,
   DRANK,
   JOINT_FETCHED,
   JOINT_LIT,
@@ -59,6 +60,15 @@ describe('Szene 1', () => {
     // Beim zweiten Betreten kommt die Einleitung nicht noch einmal.
     s = read(tap(s, 'inside'));
     expect(s).toMatchObject({ sceneId: 'floor2', dialog: null });
+
+    // Zurück drinnen wartet der Kapitän, und ohne Tanz geht es nicht weiter.
+    s = reducer(s, { type: 'timeUp' });
+    expect(s.dialog?.id).toBe('floor2.captain');
+    s = reducer(read(s), { type: 'choose', index: 1 });
+    expect(s.dialog?.id).toBe('floor2.refuse');
+    s = read(reducer(read(s), { type: 'choose', index: 0 }));
+    expect(s.flags).toContain(DANCED);
+    expect(reducer(s, { type: 'timeUp' })).toBe(s);
     s = read(reducer(read(tap(s, 'ladder')), { type: 'choose', index: 0 }));
     const visited = [s.sceneId];
     for (let i = 0; i < 5; i++) {
@@ -88,12 +98,14 @@ describe('story.ts', () => {
       if (scene.timed) {
         refs.push(scene.timed.dialog);
         expect(settable).toContain(scene.timed.unless);
+        if (scene.timed.requires) expect(settable).toContain(scene.timed.requires);
       }
       for (const h of scene.hotspots) {
         refs.push(...h.dialogs.map((d) => d.dialog));
         // Der letzte Eintrag muss immer greifen, sonst passiert beim Antippen nichts.
         expect(h.dialogs.at(-1)!.requires).toBeUndefined();
         for (const d of h.dialogs) if (d.requires) expect(settable).toContain(d.requires);
+        if (h.requires) expect(settable).toContain(h.requires);
         expect(h.rect.x + h.rect.width).toBeLessThanOrEqual(STAGE.width);
         expect(h.rect.y + h.rect.height).toBeLessThanOrEqual(STAGE.height);
       }

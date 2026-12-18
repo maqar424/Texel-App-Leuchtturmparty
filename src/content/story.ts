@@ -15,6 +15,9 @@ export const CHAIR_EMPTY = 'chairEmpty';
 export const JOINT_STOLEN = 'jointStolen';
 export const JOINT_FETCHED = 'jointFetched';
 export const JOINT_LIT = 'jointLit';
+/** Der Kapitän ist auf Etage 2 aufgetaucht, du hast mit dem Seemann getanzt. */
+export const CAPTAIN_HERE = 'captainHere';
+export const DANCED = 'danced';
 
 /** So lange dauert der Weg vom Stuhl die Treppe hoch. */
 export const CLIMB_MS = 12000;
@@ -22,6 +25,8 @@ export const CLIMB_MS = 12000;
 export const GULL_MS = 3600;
 export const FETCH_MS = 2600;
 export const LIGHT_MS = 2400;
+/** So lange tanzt du mit. */
+export const DANCE_MS = 4400;
 
 export const story: Story = {
   start: 'arrival',
@@ -138,6 +143,8 @@ export const story: Story = {
       kind: 'illustrated',
       title: 'Etage 2: Tanzfläche',
       intro: 'floor2.intro',
+      // Zurück vom Balkon wartet schon der Kapitän.
+      timed: { after: 900, requires: JOINT_LIT, unless: CAPTAIN_HERE, dialog: 'floor2.captain' },
       hotspots: [
         {
           id: 'stairsDown',
@@ -158,14 +165,18 @@ export const story: Story = {
           id: 'dancer',
           label: 'Tanzender Seefahrer',
           rect: { x: 225, y: 770, width: 210, height: 420 },
-          dialogs: [{ dialog: 'floor2.dancer' }],
+          dialogs: [
+            { requires: DANCED, dialog: 'floor2.dancer.after' },
+            { dialog: 'floor2.dancer' },
+          ],
         },
         {
           id: 'ladder',
           label: 'Leiter nach oben',
           rect: { x: 465, y: 190, width: 125, height: 800 },
           dialogs: [
-            { requires: JOINT_LIT, dialog: 'floor2.ladder' },
+            { requires: DANCED, dialog: 'floor2.ladder' },
+            { requires: CAPTAIN_HERE, dialog: 'floor2.ladder.dance' },
             { dialog: 'floor2.ladder.later' },
           ],
         },
@@ -177,6 +188,13 @@ export const story: Story = {
             { requires: JOINT_LIT, dialog: 'floor2.balcony.again' },
             { dialog: 'floor2.balcony' },
           ],
+        },
+        {
+          id: 'captain',
+          label: 'Kapitän',
+          requires: CAPTAIN_HERE,
+          rect: { x: 595, y: 850, width: 210, height: 400 },
+          dialogs: [{ dialog: 'floor2.captain.again' }],
         },
       ],
     },
@@ -529,6 +547,69 @@ export const story: Story = {
         { speaker: 'thought', text: 'Der übt. Respekt.' },
       ],
     },
+    'floor2.captain': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Der Kapitän ist da. Er sitzt auf seinem Fass, als hätte er es die ganze Treppe hochgetragen. Niemand hat ihn kommen hören.',
+          setFlag: CAPTAIN_HERE,
+        },
+        { speaker: 'captain', text: 'Na? Frische Luft geschnappt? Dann bist du ja jetzt schön locker.' },
+        {
+          speaker: 'narrator',
+          text: 'Der Seemann tanzt weiter, Arm hoch, Arm runter. Aber sein Gesicht ist jetzt genau auf dich gerichtet.',
+        },
+        { speaker: 'sailor', text: 'Du. Tanzen. Jetzt.' },
+        { speaker: 'thought', text: 'Oh. Ich werde aufgefordert. Hier bin ich wohl beliebt.' },
+      ],
+      choices: [
+        { label: 'Mittanzen', dialog: 'floor2.dance' },
+        { label: 'Lieber nicht', dialog: 'floor2.refuse' },
+      ],
+    },
+    'floor2.refuse': {
+      steps: [
+        { speaker: 'sailor', text: 'Das war keine Frage.' },
+        {
+          speaker: 'captain',
+          text: 'Hier oben tanzt jeder. Das gehört dazu. Das hat schon immer dazugehört.',
+        },
+        { speaker: 'thought', text: 'Na gut. Bevor’s unhöflich wird. Tradition ist Tradition.' },
+      ],
+      choices: [{ label: 'Mittanzen', dialog: 'floor2.dance' }],
+    },
+    'floor2.dance': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Arm hoch. Pause. Arm runter. Pause. Der Seemann macht es vor, du machst es nach. Er lässt dich nicht aus den Augen.',
+          effect: 'dance',
+          setFlag: DANCED,
+          hold: DANCE_MS,
+        },
+        { speaker: 'sailor', text: 'Gut.' },
+        {
+          speaker: 'captain',
+          text: 'Siehst du. Jetzt bist du fast einer von uns. Oben geht’s weiter, wenn du so weit bist.',
+        },
+        { speaker: 'thought', text: 'Fast einer von denen. Nach einem Tanz. Die mögen mich echt.' },
+      ],
+    },
+    'floor2.captain.again': {
+      steps: [
+        { speaker: 'captain', text: 'Die Leiter rauf. Die anderen warten nicht ewig.' },
+        { speaker: 'thought', text: 'Die warten auf mich. Wie aufmerksam.' },
+      ],
+    },
+    'floor2.dancer.after': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Er tanzt wieder für sich. Ab und zu dreht er den Kopf und prüft, ob du noch da bist.',
+        },
+        { speaker: 'thought', text: 'Tanzpartner fürs Leben.' },
+      ],
+    },
     'floor2.ball': {
       steps: [
         {
@@ -560,6 +641,9 @@ export const story: Story = {
           text: 'Erst mal frische Luft. Leitern und Kreislauf sind keine Freunde.',
         },
       ],
+    },
+    'floor2.ladder.dance': {
+      steps: [{ speaker: 'sailor', text: 'Erst tanzen.' }],
     },
     'floor2.ladder': {
       steps: [
@@ -661,7 +745,7 @@ export const story: Story = {
       steps: [{ speaker: 'thought', text: 'Noch kurz. Die Luft ist hier so schön luftig.' }],
     },
     'balcony.inside': {
-      steps: [{ speaker: 'narrator', text: 'Drinnen dreht sich die Kugel. Er tanzt immer noch.' }],
+      steps: [{ speaker: 'narrator', text: 'Drinnen dreht sich die Kugel. Und jemand ist dazugekommen.' }],
       goTo: 'floor2',
     },
   },

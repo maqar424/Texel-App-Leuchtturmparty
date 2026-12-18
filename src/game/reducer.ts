@@ -43,7 +43,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
       const scene = story.scenes[state.sceneId];
       if (state.dialog || scene.kind !== 'illustrated') return state;
       const match = scene.hotspots
-        .find((h) => h.id === action.hotspotId)
+        .find((h) => h.id === action.hotspotId && (!h.requires || state.flags.includes(h.requires)))
         ?.dialogs.find((d) => !d.requires || state.flags.includes(d.requires));
       return match ? openStep(state, match.dialog, 0) : state;
     }
@@ -75,7 +75,9 @@ export function reducer(state: GameState, action: GameAction): GameState {
     case 'timeUp': {
       const scene = story.scenes[state.sceneId];
       if (state.dialog || scene.kind !== 'illustrated' || !scene.timed) return state;
-      return state.flags.includes(scene.timed.unless) ? state : openStep(state, scene.timed.dialog, 0);
+      const { requires, unless, dialog } = scene.timed;
+      if (state.flags.includes(unless) || (requires && !state.flags.includes(requires))) return state;
+      return openStep(state, dialog, 0);
     }
 
     case 'nextScene': {

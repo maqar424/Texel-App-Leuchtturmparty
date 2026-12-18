@@ -304,11 +304,17 @@ export function figureBox(x: number, y: number, scale: number) {
 }
 
 /** Der Kapitän: sitzt auf dem Fass mitten im Raum, grüßt und starrt. */
-const Captain = memo(function Captain({ clock }: { clock: Clock }) {
+export const Captain = memo(function Captain({
+  clock,
+  at = { x: 570, y: 1290, scale: 1.2 },
+}: {
+  clock: Clock;
+  at?: { x: number; y: number; scale: number };
+}) {
   const breath = useBreath(clock, 5, 0);
   const lids = useAnimatedStyle(() => ({ opacity: (clock.value * 24) % 8 > 7.8 ? 1 : 0 }));
   return (
-    <Animated.View style={[figureBox(570, 1290, 1.2), rooted]}>
+    <Animated.View style={[figureBox(at.x, at.y, at.scale), rooted]}>
       <Cutout box={FIGURE}>
         <Ellipse cy={-4} rx={112} ry={16} fill={colors.night} opacity={0.5} />
         {/* Fass */}

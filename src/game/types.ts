@@ -1,9 +1,9 @@
 export type SceneId = 'arrival' | 'floor1' | 'floor2' | 'balcony' | 'floor3' | 'ending';
 
-export type Speaker = 'narrator' | 'thought' | 'player' | 'sheep' | 'captain';
+export type Speaker = 'narrator' | 'thought' | 'player' | 'sheep' | 'captain' | 'sailor';
 
 /** Kleine Inszenierung, die eine Szene zu einem Textschritt zeigen kann. */
-export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam' | 'drink' | 'radio' | 'climb' | 'gull' | 'newJoint' | 'light';
+export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam' | 'drink' | 'radio' | 'climb' | 'gull' | 'newJoint' | 'light' | 'dance';
 
 export interface Step {
   speaker: Speaker;
@@ -34,6 +34,8 @@ export interface Hotspot {
   id: string;
   label: string;
   rect: { x: number; y: number; width: number; height: number };
+  /** Nur da, wenn der Merker gesetzt ist. */
+  requires?: string;
   /** Der erste Eintrag, dessen Bedingung erfüllt ist, gewinnt. */
   dialogs: { requires?: string; dialog: string }[];
 }
@@ -44,7 +46,7 @@ export interface IllustratedScene {
   /** Nur beim ersten Betreten. */
   intro: string;
   /** Startet von selbst, wenn so lange kein Dialog offen war. Nur, bis der Merker gesetzt ist. */
-  timed?: { after: number; unless: string; dialog: string };
+  timed?: { after: number; requires?: string; unless: string; dialog: string };
   hotspots: Hotspot[];
 }
 
