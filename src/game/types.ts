@@ -48,6 +48,8 @@ export interface IllustratedScene {
   /** Startet von selbst, wenn so lange kein Dialog offen war. Nur, bis der Merker gesetzt ist. */
   timed?: { after: number; requires?: string; unless: string; dialog: string };
   hotspots: Hotspot[];
+  /** Letzte Szene: Nach dem Lesen gibt es nur noch den Neustart. */
+  final?: boolean;
 }
 
 export interface EmptyScene {

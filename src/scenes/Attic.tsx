@@ -90,7 +90,7 @@ const Room = memo(function Room() {
 });
 
 /** Das Kreuz, ein schräges X aus zwei Balken mit Riemen und Ringen. */
-const Cross = memo(function Cross() {
+export const Cross = memo(function Cross() {
   const beam = (a: (typeof ENDS)[number], b: (typeof ENDS)[number], fill: string) => {
     const angle = Math.atan2(b.y - a.y, b.x - a.x);
     const nx = Math.sin(angle) * 30;
@@ -126,7 +126,7 @@ const Cross = memo(function Cross() {
 });
 
 /** Das Schaf, mit dem Bauch nach vorn aufgespannt. Der Kopf hängt unten an der Wand. */
-const Body = memo(function Body() {
+export const Body = memo(function Body() {
   const { x, y } = CROSS;
   return (
     <Layer>

@@ -19,13 +19,14 @@ import {
   setAmbience,
   setRadio,
 } from '../audio/sound';
-import { DRANK, RADIO_ON, story } from '../content/story';
+import { DRANK, RADIO_ON, story, THE_END } from '../content/story';
 import { currentStep } from '../game/reducer';
 import type { Effect, GameAction, GameState, SceneId } from '../game/types';
 import { Arrival } from '../scenes/Arrival';
 import { Attic } from '../scenes/Attic';
 import { Balcony } from '../scenes/Balcony';
 import { DanceFloor } from '../scenes/DanceFloor';
+import { Finale } from '../scenes/Finale';
 import { DANCE_BEATS } from '../scenes/tempo';
 import { EmptyScene } from '../scenes/EmptyScene';
 import { CLIMB_STEPS, Entrance } from '../scenes/Entrance';
@@ -59,6 +60,7 @@ const ILLUSTRATIONS: Partial<Record<SceneId, ComponentType<SceneProps>>> = {
   floor1: Entrance,
   floor2: DanceFloor,
   floor3: Attic,
+  ending: Finale,
   balcony: Balcony,
 };
 
@@ -87,9 +89,9 @@ export function SceneView({ state, dispatch }: Props) {
   }, [effect]);
 
   const place =
-    state.sceneId === 'arrival' || state.sceneId === 'balcony'
+    state.sceneId === 'arrival' || state.sceneId === 'balcony' || state.sceneId === 'ending'
       ? 'outdoors'
-      : scene.kind === 'empty'
+      : scene.kind === 'empty' || state.flags.includes(THE_END)
         ? 'silent'
         : effect === 'doorOpen' || state.sceneId === 'floor2'
           ? 'doorway'
@@ -102,7 +104,7 @@ export function SceneView({ state, dispatch }: Props) {
 
   const drunk = effect === 'drink' || state.flags.includes(DRANK);
   // Je höher es geht, desto stärker wirkt das Getränk.
-  const dizziness = !drunk ? 0 : state.sceneId === 'floor1' ? 0.6 : 1;
+  const dizziness = !drunk || state.sceneId === 'ending' ? 0 : state.sceneId === 'floor1' ? 0.6 : 1;
 
   // Muss nach dem Effekt oben stehen, der das Radio hörbar einschaltet.
   const radio =
@@ -150,7 +152,8 @@ export function SceneView({ state, dispatch }: Props) {
     <Stage
       footer={
         <>
-          <JointOverlay phase={jointPhase(effect, state.flags)} />
+          {/* Am Ende ist die Hand nicht mehr da. */}
+          {state.sceneId !== 'ending' && <JointOverlay phase={jointPhase(effect, state.flags)} />}
           {current ? (
             <TextPanel
               step={current.step}
@@ -159,6 +162,10 @@ export function SceneView({ state, dispatch }: Props) {
               onAdvance={advance}
               onChoose={(index) => dispatch({ type: 'choose', index })}
             />
+          ) : scene.kind === 'illustrated' && scene.final ? (
+            <View style={styles.hud}>
+              <PosterButton label="Neu starten" onPress={() => dispatch({ type: 'newGame' })} />
+            </View>
           ) : (
             scene.kind === 'illustrated' && (
               <View style={styles.hud}>

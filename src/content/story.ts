@@ -27,6 +27,8 @@ export const FETCH_MS = 2600;
 export const LIGHT_MS = 2400;
 /** So lange tanzt du mit. */
 export const DANCE_MS = 4400;
+/** Bockhard hat das letzte Wort. */
+export const THE_END = 'theEnd';
 
 export const story: Story = {
   start: 'arrival',
@@ -208,7 +210,7 @@ export const story: Story = {
       kind: 'illustrated',
       title: 'Etage 2: Balkon',
       intro: 'balcony.intro',
-      timed: { after: 6000, unless: JOINT_STOLEN, dialog: 'balcony.gull' },
+      timed: { after: 3000, unless: JOINT_STOLEN, dialog: 'balcony.gull' },
       hotspots: [
         {
           id: 'inside',
@@ -276,7 +278,13 @@ export const story: Story = {
         },
       ],
     },
-    ending: { kind: 'empty', title: 'Ende', color: colors.night },
+    ending: {
+      kind: 'illustrated',
+      title: 'Ende',
+      intro: 'ending.intro',
+      final: true,
+      hotspots: [],
+    },
   },
 
   dialogs: {
@@ -805,6 +813,28 @@ export const story: Story = {
       ],
       goTo: 'ending',
     },
+    'ending.intro': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Von außen leuchtet die Kuppel des Leuchtturms. Dahinter steht der Mond, rund und ruhig.',
+        },
+        {
+          speaker: 'narrator',
+          text: 'Hinter den Scheiben sitzen die Seefahrer im Kreis. Glut wandert von Hand zu Hand. Jetzt kiffen sie doch.',
+        },
+        {
+          speaker: 'narrator',
+          text: 'Außen am Turm hängt das Kreuz. Das Schaf darauf hat wieder einen Kopf. Deinen.',
+        },
+        {
+          speaker: 'narrator',
+          text: 'Im Mundwinkel steckt noch ein Joint und glimmt. Du siehst sehr entspannt aus.',
+        },
+        { speaker: 'captain', text: 'Auf ein gutes Jahr, Texel.' },
+        { speaker: 'sheep', text: 'Määäääääh!', effect: 'longBleat', setFlag: THE_END },
+      ],
+    },
     'balcony.intro': {
       steps: [
         {
@@ -842,7 +872,7 @@ export const story: Story = {
           setFlag: JOINT_LIT,
           hold: LIGHT_MS,
         },
-        { speaker: 'thought', text: 'So. Jetzt bin ich bereit für die bessere Party.' },
+        { speaker: 'thought', text: 'So. Jetzt bin ich bereit, wieder reinzugehen.' },
       ],
     },
     'balcony.sheep': {

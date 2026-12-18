@@ -39,7 +39,7 @@ async function visitFloor2(page: Page) {
   await readUntil(page, 'wirklich nüchtern');
   await readUntil(page, 'immer noch einer');
   await readUntil(page, 'Klick. Klick.');
-  await readUntil(page, 'bereit für die bessere Party');
+  await readUntil(page, 'bereit, wieder reinzugehen');
   await panel(page).click();
 
   await button(page, 'Zurück nach drinnen').click();
@@ -67,6 +67,13 @@ async function visitFloor3(page: Page) {
   await readUntil(page, 'Der denkt an die Umwelt.');
   await button(page, 'Fragen, wann die Party anfängt').click();
   await readUntil(page, 'steigen die extra hoch');
+  await panel(page).click();
+}
+
+/** Das Ende bis zu Bockhards letztem Wort. */
+async function watchEnding(page: Page) {
+  await readUntil(page, 'Deinen.');
+  await readUntil(page, 'Määäääääh!');
   await panel(page).click();
 }
 
@@ -124,7 +131,8 @@ for (const choice of ['Joint anbieten', 'Lieber selbst ziehen']) {
     await visitFloor2(page);
     await expect(page.getByTestId('joint')).toBeVisible();
     await visitFloor3(page);
-    await expect(page.getByRole('heading', { name: 'Ende' })).toBeVisible();
+    await watchEnding(page);
+    await expect(page.getByTestId('joint')).toHaveCount(0);
     await button(page, 'Neu starten').click();
     await expect(panel(page)).toContainText('Texel, letztes Licht.');
   });
@@ -161,6 +169,7 @@ test('Das Getränk wirkt bis zum Neustart, auch nach dem Neuladen', async ({ pag
   await expect(page.getByTestId('dizzy')).toBeVisible();
   await visitFloor2(page);
   await visitFloor3(page);
+  await watchEnding(page);
   await button(page, 'Neu starten').click();
   await expect(page.getByTestId('dizzy')).toHaveCount(0);
 });
