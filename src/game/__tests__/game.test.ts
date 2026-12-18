@@ -70,12 +70,14 @@ describe('Szene 1', () => {
     expect(s.flags).toContain(DANCED);
     expect(reducer(s, { type: 'timeUp' })).toBe(s);
     s = read(reducer(read(tap(s, 'ladder')), { type: 'choose', index: 0 }));
+    expect(s).toMatchObject({ sceneId: 'floor3', dialog: null });
+    s = read(reducer(read(tap(s, 'butcher')), { type: 'choose', index: 0 }));
     const visited = [s.sceneId];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       s = reducer(s, { type: 'nextScene' });
       visited.push(s.sceneId);
     }
-    expect(visited).toEqual(['floor3', 'ending', 'ending', 'ending', 'ending', 'ending']);
+    expect(visited).toEqual(['ending', 'ending', 'ending', 'ending']);
     expect(reducer(s, { type: 'newGame' })).toEqual(newGame());
   });
 
@@ -134,7 +136,10 @@ describe('Etage 1', () => {
 describe('Entwicklermenü', () => {
   it('behält Erlebtes beim Sprung nach vorn und beginnt rückwärts frisch', () => {
     const drunk: GameState = { sceneId: 'floor1', flags: [DRANK], dialog: null };
-    expect(reducer(drunk, { type: 'jumpTo', sceneId: 'floor3' }).flags).toEqual([DRANK]);
+    expect(reducer(drunk, { type: 'jumpTo', sceneId: 'floor3' }).flags).toEqual([
+      DRANK,
+      'seen.floor3',
+    ]);
     expect(reducer(drunk, { type: 'jumpTo', sceneId: 'floor1' })).toEqual({
       sceneId: 'floor1',
       flags: ['seen.floor1'],

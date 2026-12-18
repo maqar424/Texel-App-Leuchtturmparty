@@ -36,6 +36,8 @@ export interface SceneProps {
   onSquall?: () => void;
   /** Wird gerufen, sobald eine Ratte losläuft. */
   onRat?: (seconds: number) => void;
+  /** Wird gerufen, sobald ein Tropfen aufschlägt. */
+  onDrip?: () => void;
 }
 
 export interface Box {

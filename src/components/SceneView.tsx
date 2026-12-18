@@ -7,6 +7,7 @@ import {
   playDoor,
   playDoorSlam,
   playDrink,
+  playDrip,
   playGull,
   playKnock,
   playLighter,
@@ -22,6 +23,7 @@ import { DRANK, RADIO_ON, story } from '../content/story';
 import { currentStep } from '../game/reducer';
 import type { Effect, GameAction, GameState, SceneId } from '../game/types';
 import { Arrival } from '../scenes/Arrival';
+import { Attic } from '../scenes/Attic';
 import { Balcony } from '../scenes/Balcony';
 import { DanceFloor } from '../scenes/DanceFloor';
 import { DANCE_BEATS } from '../scenes/tempo';
@@ -56,6 +58,7 @@ const ILLUSTRATIONS: Partial<Record<SceneId, ComponentType<SceneProps>>> = {
   arrival: Arrival,
   floor1: Entrance,
   floor2: DanceFloor,
+  floor3: Attic,
   balcony: Balcony,
 };
 
@@ -184,7 +187,7 @@ export function SceneView({ state, dispatch }: Props) {
             />
           ) : (
             <>
-              {Illustration && <Illustration effect={effect} flags={state.flags} onSquall={playSquall} onRat={playRat} />}
+              {Illustration && <Illustration effect={effect} flags={state.flags} onSquall={playSquall} onRat={playRat} onDrip={playDrip} />}
               {current ? (
                 // Auch ein Tippen in die Szene blättert weiter.
                 <Pressable

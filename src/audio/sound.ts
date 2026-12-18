@@ -511,6 +511,24 @@ export function playGull() {
   setTimeout(() => playSample('gull', 0.6), 1300);
 }
 
+/** Ein Tropfen fällt in einen vollen Eimer. */
+export function playDrip() {
+  if (!engine || !audible()) return;
+  const { context, effects } = engine;
+  const at = context.currentTime + 0.02;
+  const plop = context.createOscillator();
+  plop.frequency.setValueAtTime(520, at);
+  plop.frequency.exponentialRampToValueAtTime(1300, at + 0.07);
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0005, at);
+  gain.gain.exponentialRampToValueAtTime(0.22, at + 0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0005, at + 0.12);
+  plop.connect(gain).connect(effects);
+  plop.start(at);
+  plop.stop(at + 0.14);
+  puffOfNoise(0.02, 0.05, 3200, 2, 0.08);
+}
+
 /** Hand wühlt in der Jackentasche. */
 export function playRustle() {
   if (!audible()) return;

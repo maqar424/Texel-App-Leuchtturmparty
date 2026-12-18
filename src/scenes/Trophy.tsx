@@ -6,12 +6,7 @@ import { WOOD, WOOD_DARK } from './Entrance';
 import { Cutout, Layer, place } from './sprites';
 import { type Clock } from './wind';
 
-/*
- * Kommt auf Etage 3. Hotspot „Schafskopf an der Wand“, Texte bisher:
- *   Erzähler: An der Wand hängt ein Schafskopf. Darunter ist etwas Dunkles heruntergelaufen. Es glänzt noch.
- *   Gedanke: Sieht aus wie Bockhard. Bestimmt ’n Fanartikel.
- *   Gedanke: Da hat wer gekleckert. Kann passieren, ist ja ’ne Party.
- */
+/** Kopf zum Schaf auf Etage 3. */
 
 const DROP = { x: 112, y: 690, width: 12, height: 16 };
 

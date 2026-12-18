@@ -19,6 +19,7 @@ import { CAPTAIN_HERE } from '../content/story';
 import { Captain } from './Entrance';
 import { Cutout, Grain, Layer, place, type SceneProps } from './sprites';
 import { DANCE_BEATS } from './tempo';
+import { Trophy } from './Trophy';
 import { useClock, useOnSquall, wave, type Clock } from './wind';
 
 /** Kaltes, immer gleiches Scheinwerferlicht. */
@@ -349,6 +350,7 @@ export function DanceFloor({ flags, onSquall }: SceneProps) {
     <Animated.View style={StyleSheet.absoluteFill}>
       <Room />
       <Ladder />
+      <Trophy clock={clock} />
       <Spots clock={clock} />
       <DiscoBall clock={clock} />
       <Dancer clock={clock} />

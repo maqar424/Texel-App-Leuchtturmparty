@@ -59,6 +59,17 @@ async function visitFloor2(page: Page) {
   await panel(page).click();
 }
 
+/** Etage 3: Seemann fragen, dann geht es zum Ende. */
+async function visitFloor3(page: Page) {
+  await readUntil(page, 'Kunstprojekt');
+  await panel(page).click();
+  await button(page, 'Seemann mit roten Händen').click();
+  await readUntil(page, 'Der denkt an die Umwelt.');
+  await button(page, 'Fragen, wann die Party anfängt').click();
+  await readUntil(page, 'steigen die extra hoch');
+  await panel(page).click();
+}
+
 let errors: string[];
 test.beforeEach(({ page }) => {
   errors = [];
@@ -111,9 +122,8 @@ for (const choice of ['Joint anbieten', 'Lieber selbst ziehen']) {
 
     await expect(page.getByTestId('dizzy')).toHaveCount(0);
     await visitFloor2(page);
-    await expect(page.getByRole('heading', { name: 'Etage 3' })).toBeVisible();
     await expect(page.getByTestId('joint')).toBeVisible();
-    await button(page, 'Weiter').click();
+    await visitFloor3(page);
     await expect(page.getByRole('heading', { name: 'Ende' })).toBeVisible();
     await button(page, 'Neu starten').click();
     await expect(panel(page)).toContainText('Texel, letztes Licht.');
@@ -150,7 +160,7 @@ test('Das Getränk wirkt bis zum Neustart, auch nach dem Neuladen', async ({ pag
 
   await expect(page.getByTestId('dizzy')).toBeVisible();
   await visitFloor2(page);
-  await button(page, 'Weiter').click();
+  await visitFloor3(page);
   await button(page, 'Neu starten').click();
   await expect(page.getByTestId('dizzy')).toHaveCount(0);
 });
@@ -167,8 +177,8 @@ test('Version und Sprungmenü', async ({ page }) => {
     await expect(panel(page)).toContainText(text);
   }
   await button(page, 'Entwicklermenü').click();
-  await button(page, '4 · Etage 3').click();
-  await expect(page.getByRole('heading', { name: 'Etage 3' })).toBeVisible();
+  await button(page, '4 · Etage 3: Die bessere Party').click();
+  await expect(panel(page)).toContainText('Oben ist es still.');
 });
 
 test('Neuladen mitten im Spiel behält den Stand', async ({ page }) => {

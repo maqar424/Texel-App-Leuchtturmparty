@@ -1,6 +1,6 @@
 export type SceneId = 'arrival' | 'floor1' | 'floor2' | 'balcony' | 'floor3' | 'ending';
 
-export type Speaker = 'narrator' | 'thought' | 'player' | 'sheep' | 'captain' | 'sailor';
+export type Speaker = 'narrator' | 'thought' | 'player' | 'sheep' | 'captain' | 'sailor' | 'butcher';
 
 /** Kleine Inszenierung, die eine Szene zu einem Textschritt zeigen kann. */
 export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam' | 'drink' | 'radio' | 'climb' | 'gull' | 'newJoint' | 'light' | 'dance';

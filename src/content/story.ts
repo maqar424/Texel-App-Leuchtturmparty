@@ -153,6 +153,12 @@ export const story: Story = {
           dialogs: [{ dialog: 'floor2.stairs' }],
         },
         {
+          id: 'trophy',
+          label: 'Schafskopf an der Wand',
+          rect: { x: 35, y: 505, width: 170, height: 350 },
+          dialogs: [{ dialog: 'floor2.trophy' }],
+        },
+        {
           id: 'discoBall',
           label: 'Diskokugel',
           rect: { x: 230, y: 285, width: 200, height: 200 },
@@ -233,7 +239,43 @@ export const story: Story = {
         },
       ],
     },
-    floor3: { kind: 'empty', title: 'Etage 3', color: colors.redDark, next: 'ending' },
+    floor3: {
+      kind: 'illustrated',
+      title: 'Etage 3: Die bessere Party',
+      intro: 'floor3.intro',
+      hotspots: [
+        {
+          id: 'hatch',
+          label: 'Luke nach unten',
+          rect: { x: 55, y: 1225, width: 250, height: 120 },
+          dialogs: [{ dialog: 'floor3.hatch' }],
+        },
+        {
+          id: 'cross',
+          label: 'Holzkreuz',
+          rect: { x: 215, y: 530, width: 440, height: 190 },
+          dialogs: [{ dialog: 'floor3.cross' }],
+        },
+        {
+          id: 'body',
+          label: 'Schaf ohne Kopf',
+          rect: { x: 320, y: 735, width: 220, height: 340 },
+          dialogs: [{ dialog: 'floor3.body' }],
+        },
+        {
+          id: 'bucket',
+          label: 'Eimer',
+          rect: { x: 365, y: 1150, width: 130, height: 130 },
+          dialogs: [{ dialog: 'floor3.bucket' }],
+        },
+        {
+          id: 'butcher',
+          label: 'Seemann mit roten Händen',
+          rect: { x: 640, y: 830, width: 220, height: 440 },
+          dialogs: [{ dialog: 'floor3.butcher' }],
+        },
+      ],
+    },
     ending: { kind: 'empty', title: 'Ende', color: colors.night },
   },
 
@@ -610,6 +652,16 @@ export const story: Story = {
         { speaker: 'thought', text: 'Tanzpartner fürs Leben.' },
       ],
     },
+    'floor2.trophy': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'An der Wand hängt ein Schafskopf. Darunter ist etwas Dunkles heruntergelaufen. Es glänzt noch.',
+        },
+        { speaker: 'thought', text: 'Sieht aus wie Bockhard. Bestimmt ’n Fanartikel.' },
+        { speaker: 'thought', text: 'Da hat wer gekleckert. Kann passieren, ist ja ’ne Party.' },
+      ],
+    },
     'floor2.ball': {
       steps: [
         {
@@ -676,6 +728,83 @@ export const story: Story = {
       goTo: 'balcony',
     },
 
+    'floor3.intro': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Oben ist es still. Das Lied ist weg. Nur ein paar Kerzen knistern, und irgendwo tropft es.',
+        },
+        {
+          speaker: 'narrator',
+          text: 'Mitten im Raum steht ein großes Holzkreuz, schräg wie ein X. Darauf ist ein Schaf festgeschnallt. Es hat keinen Kopf.',
+        },
+        { speaker: 'thought', text: 'Ach! Da ist ja der Rest vom Fanartikel. Ordnung muss sein.' },
+        {
+          speaker: 'narrator',
+          text: 'Daneben steht ein Seemann. Seine Hände sind rot bis zu den Handgelenken.',
+        },
+        { speaker: 'butcher', text: 'Schön, dass du hochgefunden hast.' },
+        { speaker: 'thought', text: 'Der hat bestimmt gemalt. Kunstprojekt. Würd ich auch gern mal.' },
+      ],
+    },
+    'floor3.cross': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Dicke Balken, an jedem Ende ein Lederriemen. Die Schnallen sind blank gerieben, als würden sie oft benutzt.',
+        },
+        { speaker: 'thought', text: 'Solide gebaut. Da hält auch was Großes drauf.' },
+      ],
+    },
+    'floor3.body': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Das Fell ist sauber gekämmt. Nur am Hals hört es einfach auf.',
+        },
+        { speaker: 'thought', text: 'Zum Glück nicht Bockhard. Der steht ja unten und guckt.' },
+      ],
+    },
+    'floor3.bucket': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Ein Holzeimer, fast voll. Alle paar Sekunden fällt ein Tropfen hinein.',
+        },
+        { speaker: 'thought', text: 'Beruhigendes Geräusch. Wie so ’n Zimmerbrunnen.' },
+      ],
+    },
+    'floor3.hatch': {
+      steps: [
+        {
+          speaker: 'narrator',
+          text: 'Unten dreht sich die Kugel. Von hier oben sieht der Tänzer ganz klein aus.',
+        },
+        { speaker: 'thought', text: 'Runter kann ich ja immer noch.' },
+      ],
+    },
+    'floor3.butcher': {
+      steps: [
+        { speaker: 'butcher', text: 'Hände waschen lohnt sich noch nicht.' },
+        { speaker: 'thought', text: 'Stimmt. Wasser sparen. Der denkt an die Umwelt.' },
+      ],
+      choices: [
+        { label: 'Fragen, wann die Party anfängt', dialog: 'floor3.when' },
+        { label: 'Lieber nichts sagen' },
+      ],
+    },
+    'floor3.when': {
+      steps: [
+        { speaker: 'butcher', text: 'Gleich. Wir warten nur noch auf die anderen.' },
+        {
+          speaker: 'narrator',
+          text: 'Unter dir knarrt die Leiter. Dann noch einmal. Es sind viele Schritte.',
+          effect: 'climb',
+        },
+        { speaker: 'thought', text: 'Jetzt kommen alle. Für mich steigen die extra hoch.' },
+      ],
+      goTo: 'ending',
+    },
     'balcony.intro': {
       steps: [
         {
