@@ -85,11 +85,12 @@ const Cloud = memo(function Cloud({ clock }: { clock: Clock }) {
   );
 });
 
-/** Drei Seefahrer hinter den Scheiben, nur als Umriss. */
+/** Alle vier Seefahrer hinter den Scheiben, nur als Umriss: Seemann, Kapitän, der von der Treppe, Tänzer. */
 const SITTERS = [
-  { x: 382, hat: 'sou' },
-  { x: 452, hat: 'cap' },
-  { x: 522, hat: 'sou' },
+  { x: 368, hat: 'sou' },
+  { x: 424, hat: 'cap' },
+  { x: 478, hat: 'wool' },
+  { x: 533, hat: 'sou' },
 ] as const;
 
 const Lantern = memo(function Lantern() {
@@ -104,10 +105,12 @@ const Lantern = memo(function Lantern() {
       <G fill="#1A1410">
         {SITTERS.map(({ x, hat }) => (
           <G key={x}>
-            <Path d={`M${x - 40} ${bottom} Q${x - 42} ${bottom - 90} ${x} ${bottom - 98} Q${x + 42} ${bottom - 90} ${x + 40} ${bottom} Z`} />
+            <Path d={`M${x - 34} ${bottom} Q${x - 36} ${bottom - 90} ${x} ${bottom - 98} Q${x + 36} ${bottom - 90} ${x + 34} ${bottom} Z`} />
             <Ellipse cx={x} cy={bottom - 122} rx={18} ry={22} />
             {hat === 'sou' ? (
               <Path d={`M${x - 34} ${bottom - 128} Q${x} ${bottom - 140} ${x + 34} ${bottom - 128} Q${x + 30} ${bottom - 166} ${x} ${bottom - 168} Q${x - 30} ${bottom - 166} ${x - 34} ${bottom - 128} Z`} />
+            ) : hat === 'wool' ? (
+              <Path d={`M${x - 21} ${bottom - 128} Q${x - 23} ${bottom - 162} ${x} ${bottom - 164} Q${x + 23} ${bottom - 162} ${x + 21} ${bottom - 128} Z`} />
             ) : (
               <Path d={`M${x - 22} ${bottom - 134} H${x + 28} L${x + 24} ${bottom - 158} H${x - 24} Z`} />
             )}
@@ -138,7 +141,7 @@ const Lantern = memo(function Lantern() {
 });
 
 /** Glut, die im Kreis herumgeht, und der Rauch darüber. */
-const EMBERS = SITTERS.map(({ x }, i) => ({ x: x + 16, y: GLASS.bottom - 112, phase: (i * 2 * Math.PI) / 3 }));
+const EMBERS = SITTERS.map(({ x }, i) => ({ x: x + 16, y: GLASS.bottom - 112, phase: (i * 2 * Math.PI) / SITTERS.length }));
 
 function Ember({ clock, x, y, phase }: { clock: Clock } & (typeof EMBERS)[number]) {
   const box = { x: x - 10, y: y - 10, width: 20, height: 20 };

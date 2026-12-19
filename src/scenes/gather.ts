@@ -13,7 +13,7 @@ const RISE = 0.9;
 /** Schrittgeschwindigkeit in Einheiten der Zeichenfläche je Sekunde. */
 const SPEED = 280;
 /** Abstand zwischen zwei Seefahrern, in Sekunden. */
-const STAGGER = 1.4;
+const STAGGER = 1.6;
 /** Alle verneigen sich gleichzeitig vor dem Kreuz. */
 const BOW = 0.9;
 
@@ -23,6 +23,7 @@ interface Point {
 }
 
 export interface Gatherer {
+  look: Look;
   /** Steht hinter dem Kreuz und wird deshalb vor ihm gezeichnet. */
   behind: boolean;
   /** Wege von der Luke bis zum Platz. Der letzte Punkt ist der Platz. */
@@ -33,25 +34,28 @@ export interface Gatherer {
   arrive: number;
 }
 
-const ROUTES: { behind: boolean; path: Point[] }[] = [
+/** Die drei von unten: der Tänzer, der Starrende von der Treppe und zuletzt der Kapitän. */
+export type Look = 'dancer' | 'stairs' | 'captain';
+
+const ROUTES: { look: Look; behind: boolean; path: Point[] }[] = [
   // Wer zuerst kommt, geht am weitesten.
   {
+    look: 'dancer',
     behind: true,
-    path: [HATCH, { x: 196, y: 1100 }, { x: 330, y: 1060 }, { x: 700, y: 1052 }, { x: 835, y: 1118 }],
+    path: [HATCH, { x: 196, y: 1110 }, { x: 330, y: 1070 }, { x: 665, y: 1062 }],
   },
-  { behind: true, path: [HATCH, { x: 196, y: 1110 }, { x: 330, y: 1070 }, { x: 665, y: 1062 }] },
-  { behind: true, path: [HATCH, { x: 196, y: 1130 }, { x: 210, y: 1088 }] },
-  { behind: false, path: [HATCH, { x: 92, y: 1222 }] },
+  { look: 'stairs', behind: true, path: [HATCH, { x: 196, y: 1130 }, { x: 210, y: 1088 }] },
+  { look: 'captain', behind: false, path: [HATCH, { x: 92, y: 1222 }] },
 ];
 
-export const GATHERERS: Gatherer[] = ROUTES.map(({ behind, path }, i) => {
+export const GATHERERS: Gatherer[] = ROUTES.map(({ look, behind, path }, i) => {
   const start = i * STAGGER;
   const times = [RISE];
   for (let k = 1; k < path.length; k++) {
     const length = Math.hypot(path[k].x - path[k - 1].x, path[k].y - path[k - 1].y);
     times.push(times[k - 1] + length / SPEED);
   }
-  return { behind, path, start, times, arrive: start + times[times.length - 1] };
+  return { look, behind, path, start, times, arrive: start + times[times.length - 1] };
 });
 
 const LAST = Math.max(...GATHERERS.map((g) => g.arrive));

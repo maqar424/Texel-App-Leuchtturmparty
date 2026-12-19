@@ -1,5 +1,5 @@
 LEUCHTTURMPARTY · ALLE DIALOGE
-Stand: Version 0.9.0
+Stand: Version 0.9.1
 
 SO MACHST DU ANMERKUNGEN
 
@@ -366,7 +366,7 @@ Szene 2 · Etage 1: Eingangsbereich
   Auslöser: Antippen: „Licht am Ende der Treppe“ (sonst)
 ✎ Dialog: 
 
-[E1-12.1] Erzähler: Eine Treppe führt nach oben. Von dort kommt warmes Licht, aber kein Laut.
+[E1-12.1] Erzähler: Eine Treppe führt nach oben. Von dort kommt warmes Licht und dasselbe Lied, nur etwas schneller.
     ✎ 
 
   Auswahl:
@@ -382,7 +382,7 @@ Szene 2 · Etage 1: Eingangsbereich
   Auslöser: Antippen: „Licht am Ende der Treppe“ (wenn du getrunken hast)
 ✎ Dialog: 
 
-[E1-13.1] Erzähler: Eine Treppe führt nach oben, ins warme Licht. Die Stufen atmen ein bisschen.
+[E1-13.1] Erzähler: Eine Treppe führt nach oben, ins warme Licht. Von dort kommt dasselbe Lied, nur etwas schneller. Die Stufen atmen ein bisschen.
     ✎ 
 
   Auswahl:
@@ -497,7 +497,7 @@ Szene 3 · Etage 2: Tanzfläche
   Auslöser: Antippen: „Kapitän“
 ✎ Dialog: 
 
-[E2-06.1] Kapitän: Die Leiter rauf. Die anderen warten nicht ewig.
+[E2-06.1] Kapitän: Die Leiter rauf. Oben wartet man schon auf dich.
     ✎ 
 
 [E2-06.2] Du denkst: Die warten auf mich. Wie aufmerksam.
@@ -597,7 +597,7 @@ Szene 3 · Etage 2: Tanzfläche
   Auslöser: Auswahl „Hochklettern“ in [E2-14.W1]
 ✎ Dialog: 
 
-[E2-15.1] Erzähler: Die Sprossen sind warm, als wären gerade erst viele Hände daran gewesen.
+[E2-15.1] Erzähler: Die Sprossen sind warm, als wären schon sehr viele Hände daran gewesen.
     ✎ 
 
 [E2-15.2] Du denkst: Leiterheizung. Die haben hier echt an alles gedacht.
@@ -677,7 +677,7 @@ Szene 3b · Etage 2: Balkon
         (Inszenierung: Bockhard blökt lang)
     ✎ 
 
-[B-03.2] Erzähler: Ganz unten in den Dünen steht Bockhard. Er schaut genau zu dir hoch.
+[B-03.2] Erzähler: Ganz unten am Strand steht Bockhard. Er schaut genau zu dir hoch.
     ✎ 
 
 [B-03.3] Du denkst: Ich dich auch, Bockhard.
@@ -723,6 +723,16 @@ Szene 3b · Etage 2: Balkon
 
   Danach: weiter in Szene 3 · Etage 2: Tanzfläche
 
+------------------------------------------------------------------------
+[B-08]  balcony.inside.again
+  Auslöser: Antippen: „Zurück nach drinnen“ (wenn der Kapitän da ist)
+✎ Dialog: 
+
+[B-08.1] Erzähler: Drinnen dreht sich die Kugel. Der Kapitän sieht zur Leiter.
+    ✎ 
+
+  Danach: weiter in Szene 3 · Etage 2: Tanzfläche
+
 
 ========================================================================
 Szene 4 · Etage 3: Die bessere Party
@@ -750,6 +760,10 @@ Szene 4 · Etage 3: Die bessere Party
     ✎ 
 
 [E3-01.6] Du denkst: Der hat bestimmt gemalt. Kunstprojekt. Würd ich auch gern mal.
+    ✎ 
+
+[E3-01.7] Du denkst: Die Kerzen ziehen so schöne Schlieren.
+        (nur wenn du getrunken hast)
     ✎ 
 
 ------------------------------------------------------------------------
@@ -823,7 +837,7 @@ Szene 4 · Etage 3: Die bessere Party
     ✎ 
 
 [E3-07.2] Erzähler: Unter dir knarrt die Leiter. Einer nach dem anderen kommen die Seefahrer herauf. Jeder weiß, wo er hin muss.
-        (Inszenierung: Seefahrer kommen durch die Luke, wartet 7,3 s)
+        (Inszenierung: Seefahrer kommen durch die Luke, wartet 6,3 s)
     ✎ 
 
 [E3-07.3] Du denkst: Wie eingespielt die sind. Für mich steigen die extra hoch.
@@ -859,10 +873,14 @@ Szene 5 · Ende
 [S-01.4] Erzähler: Im Mundwinkel steckt noch ein Joint und glimmt. Du siehst sehr entspannt aus.
     ✎ 
 
-[S-01.5] Kapitän: Auf ein gutes Jahr, Texel.
+[S-01.5] Erzähler: Du hast das Glas ausgetrunken. Das hat es leichter gemacht.
+        (nur wenn du getrunken hast)
     ✎ 
 
-[S-01.6] Bockhard: Määäääääh!
+[S-01.6] Kapitän: Auf ein gutes Jahr, Texel.
+    ✎ 
+
+[S-01.7] Bockhard: Määäääääh!
         (Inszenierung: Bockhard blökt lang)
     ✎ 
 

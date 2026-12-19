@@ -158,6 +158,7 @@ for (const [sceneId, { name }] of Object.entries(SCENES)) {
     push('✎ Dialog: ', '');
     dialog.steps.forEach((step, i) => {
       const extras = [
+        step.requires && `nur ${when(step.requires)}`,
         step.effect && `Inszenierung: ${EFFECTS[step.effect] ?? step.effect}`,
         SHOWS[step.setFlag] && `Inszenierung: ${SHOWS[step.setFlag]}`,
         step.hold && `wartet ${seconds(step.hold)}`,

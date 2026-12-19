@@ -14,13 +14,14 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { GATHERED } from '../content/story';
 import { colors, STAGE } from '../theme';
-import { depth, GATHER_SECONDS, GATHERERS, HATCH_EDGE, pose, type Gatherer } from './gather';
+import { depth, GATHER_SECONDS, GATHERERS, HATCH_EDGE, pose, type Gatherer, type Look } from './gather';
 import {
   FIGURE,
   figureBox,
   FLOOR,
   FLOOR_DARK,
   LIGHT,
+  SKIN,
   SKIN_DARK,
   useBreath,
   WALL,
@@ -344,27 +345,91 @@ const Butcher = memo(function Butcher({ clock }: { clock: Clock }) {
   );
 });
 
-/** Mantelfarben der Seefahrer, damit nicht alle gleich aussehen. */
-const COATS = [
-  ['#4F4D43', '#3B3A33'],
-  ['#5C5A4E', '#454439'],
-  ['#4A4E4C', '#373B3A'],
-  ['#575449', '#403E36'],
-];
+/** Die Seefahrer von unten, so wie man sie kennt, nur stehend. Füße bei 0/0. */
+function Upper({ look }: { look: Look }) {
+  if (look === 'stairs') {
+    // Ringelpullover, Wollmütze, starrer Blick
+    return (
+      <>
+        <Path d="M-60 -116 Q-80 -206 -54 -250 Q0 -276 54 -250 Q80 -206 60 -116 Q0 -100 -60 -116 Z" fill="#8E897D" />
+        <Path d="M-72 -206 Q0 -190 72 -206 L74 -184 Q0 -168 -74 -184 Z M-70 -160 Q0 -144 70 -160 L66 -138 Q0 -122 -66 -138 Z M-60 -238 Q0 -224 60 -238 L66 -226 Q0 -210 -66 -226 Z" fill="#4A4444" />
+        <Path d="M-60 -116 Q-80 -206 -54 -250 Q-38 -258 -24 -260 Q-44 -190 -30 -106 Q-48 -109 -60 -116 Z" fill={colors.night} opacity={0.35} />
+        <Path d="M-56 -232 Q-80 -180 -70 -126" stroke="#736F66" strokeWidth={26} strokeLinecap="round" fill="none" />
+        <Path d="M56 -232 Q80 -180 70 -126" stroke="#8E897D" strokeWidth={26} strokeLinecap="round" fill="none" />
+        <Circle cx={-70} cy={-116} r={13} fill={SKIN} />
+        <Circle cx={70} cy={-116} r={13} fill={SKIN} />
+        <Path d="M-34 -334 H34 Q42 -282 16 -258 H-16 Q-42 -282 -34 -334 Z" fill={SKIN} />
+        <Path d="M-34 -334 H-4 V-258 H-16 Q-42 -282 -34 -334 Z" fill={SKIN_DARK} />
+        <Path d="M-37 -296 Q0 -278 37 -296 Q36 -270 16 -256 H-16 Q-36 -270 -37 -296 Z" fill="#4B4742" opacity={0.75} />
+        <Ellipse cx={-16} cy={-308} rx={11} ry={9} fill="#2E2B29" />
+        <Ellipse cx={16} cy={-308} rx={11} ry={9} fill="#2E2B29" />
+        <Ellipse cx={-16} cy={-309} rx={8} ry={6} fill="#D8D2C2" />
+        <Ellipse cx={16} cy={-309} rx={8} ry={6} fill="#D8D2C2" />
+        <Circle cx={-16} cy={-308} r={2.8} fill={colors.night} />
+        <Circle cx={16} cy={-308} r={2.8} fill={colors.night} />
+        <Path d="M-9 -275 H9" stroke={colors.night} strokeWidth={4} />
+        <Path d="M-40 -326 Q-42 -380 0 -382 Q42 -380 40 -326 Z" fill="#625757" />
+        <Path d="M-40 -326 Q-42 -380 0 -382 Q-18 -362 -16 -324 Z" fill="#4A4444" />
+        <Path d="M-44 -340 Q0 -350 44 -340 V-320 Q0 -330 -44 -320 Z" fill="#4A4444" />
+      </>
+    );
+  }
+  if (look === 'captain') {
+    // Dunkler Mantel, verfilzter Bart, Kapitänsmütze
+    return (
+      <>
+        <Path d="M-66 -80 Q-88 -220 -58 -262 Q0 -290 58 -262 Q88 -220 66 -80 Q30 -66 0 -74 Q-30 -66 -66 -80 Z" fill="#39454C" />
+        <Path d="M-66 -80 Q-88 -220 -58 -262 Q-32 -276 -6 -278 L-8 -73 Q-30 -66 -66 -80 Z" fill="#2A343A" />
+        <Path d="M-4 -264 V-78" stroke={colors.night} strokeWidth={4} />
+        <G fill="#8E897D">
+          <Circle cx={14} cy={-220} r={5} />
+          <Circle cx={14} cy={-160} r={5} />
+          <Circle cx={14} cy={-104} r={5} />
+        </G>
+        <Path d="M-60 -246 Q-84 -190 -70 -124" stroke="#2A343A" strokeWidth={30} strokeLinecap="round" fill="none" />
+        <Path d="M60 -246 Q84 -190 70 -124" stroke="#39454C" strokeWidth={30} strokeLinecap="round" fill="none" />
+        <Circle cx={-70} cy={-114} r={14} fill={SKIN_DARK} />
+        <Circle cx={70} cy={-114} r={14} fill={SKIN} />
+        <Path d="M-40 -354 H40 Q46 -300 24 -276 H-24 Q-46 -300 -40 -354 Z" fill={SKIN} />
+        <Path d="M-40 -354 H-2 V-276 H-24 Q-46 -300 -40 -354 Z" fill={SKIN_DARK} />
+        <Path d="M-44 -316 Q-24 -306 -12 -312 Q0 -318 12 -312 Q24 -306 44 -316 Q50 -276 34 -246 L26 -258 L20 -226 L10 -246 L0 -216 L-10 -244 L-22 -228 L-26 -256 L-38 -244 Q-50 -280 -44 -316 Z" fill="#8E897D" />
+        <Path d="M-14 -296 Q0 -291 14 -296" stroke={colors.night} strokeWidth={5} fill="none" />
+        <Ellipse cx={-18} cy={-333} rx={12} ry={10} fill="#4B3A33" />
+        <Ellipse cx={18} cy={-333} rx={12} ry={10} fill="#4B3A33" />
+        <Ellipse cx={-18} cy={-334} rx={8} ry={6} fill="#B9B3A4" />
+        <Ellipse cx={18} cy={-334} rx={8} ry={6} fill="#B9B3A4" />
+        <Circle cx={-18} cy={-334} r={2.6} fill={colors.night} />
+        <Circle cx={18} cy={-334} r={2.6} fill={colors.night} />
+        <Path d="M-50 -366 Q-66 -398 -34 -406 Q4 -418 44 -402 Q62 -390 48 -364 Z" fill="#1A2126" />
+        <Path d="M-46 -370 H46 V-354 H-46 Z" fill={colors.night} />
+        <Path d="M-50 -356 Q0 -370 50 -356 Q30 -344 0 -344 Q-30 -344 -50 -356 Z" fill="#0B1820" />
+      </>
+    );
+  }
+  // Der Tänzer: Ölzeug und Südwester, das Gesicht im Schatten
+  return (
+    <>
+      <Path d="M-62 -262 Q0 -286 62 -262 Q82 -180 74 -78 Q36 -64 0 -72 Q-36 -64 -74 -78 Q-82 -180 -62 -262 Z" fill="#5C5A4E" />
+      <Path d="M-62 -262 Q-36 -274 -8 -276 L-6 -71 Q-40 -64 -74 -78 Q-82 -180 -62 -262 Z" fill="#454439" />
+      <Path d="M0 -262 V-80" stroke="#2E2D27" strokeWidth={4} />
+      <Path d="M-58 -246 Q-80 -190 -66 -120" stroke="#454439" strokeWidth={28} strokeLinecap="round" fill="none" />
+      <Path d="M58 -246 Q80 -190 66 -120" stroke="#5C5A4E" strokeWidth={28} strokeLinecap="round" fill="none" />
+      <Path d="M54 -130 H80 V-110 H54 Z M-80 -130 H-54 V-110 H-80 Z" fill="#3A3930" />
+      <Path d="M-30 -338 H30 Q34 -290 14 -268 H-14 Q-34 -290 -30 -338 Z" fill={SKIN_DARK} />
+      <Path d="M-30 -338 H30 Q33 -312 28 -298 Q0 -290 -28 -298 Q-33 -312 -30 -338 Z" fill="#16181A" />
+      <Path d="M-12 -280 H12" stroke={colors.night} strokeWidth={4} />
+      <Path d="M-38 -334 Q-42 -392 0 -396 Q42 -392 38 -334 Z" fill="#5C5A4E" />
+      <Path d="M-38 -334 Q-42 -392 0 -396 Q-18 -372 -16 -330 Z" fill="#454439" />
+      <Path d="M-40 -346 Q0 -360 40 -346 Q62 -326 58 -312 Q0 -332 -58 -312 Q-62 -326 -40 -346 Z" fill="#6A675A" />
+    </>
+  );
+}
 
-/** Ein Seefahrer im Ölzeug, von vorn. Kommt aus der Luke und stellt sich an seinen Platz. */
-function Gatherer({
-  g,
-  index,
-  time,
-}: {
-  g: Gatherer;
-  index: number;
-  time: SharedValue<number>;
-}) {
+/** Kommt aus der Luke und stellt sich an seinen Platz ums Kreuz. */
+function Gatherer({ g, time }: { g: Gatherer; time: SharedValue<number> }) {
   const end = g.path[g.path.length - 1];
   const scale = depth(end.y);
-  const [coat, shade] = COATS[index % COATS.length];
+  const legs = g.look === 'stairs' ? '#2E2D2D' : colors.night;
   const walk = useAnimatedStyle(() => {
     const p = pose(g, time.value);
     const lift = 7 * Math.sin(Math.PI * p.stride);
@@ -387,25 +452,13 @@ function Gatherer({
     <Animated.View style={[figureBox(end.x, end.y, scale), rooted, walk]}>
       <Cutout box={FIGURE}>
         <Ellipse cy={-4} rx={80} ry={12} fill={colors.night} opacity={0.6} />
-        <Path d="M-42 -120 V-6 H-56 Q-58 -22 -44 -26 H-10 V-120 Z" fill={colors.night} />
-        <Path d="M42 -120 V-6 H56 Q58 -22 44 -26 H10 V-120 Z" fill={colors.night} />
+        <Path d="M-42 -120 V-6 H-56 Q-58 -22 -44 -26 H-10 V-120 Z" fill={legs} />
+        <Path d="M42 -120 V-6 H56 Q58 -22 44 -26 H10 V-120 Z" fill={legs} />
+        <Path d="M-58 -6 H-10 V-24 H-46 Q-60 -22 -58 -6 Z M58 -6 H10 V-24 H46 Q60 -22 58 -6 Z" fill="#0E1418" />
       </Cutout>
       <Animated.View style={[StyleSheet.absoluteFill, rooted, bow]}>
         <Cutout box={FIGURE}>
-          <Path d="M-62 -262 Q0 -286 62 -262 Q82 -180 74 -78 Q36 -64 0 -72 Q-36 -64 -74 -78 Q-82 -180 -62 -262 Z" fill={coat} />
-          <Path d="M-62 -262 Q-36 -274 -8 -276 L-6 -71 Q-40 -64 -74 -78 Q-82 -180 -62 -262 Z" fill={shade} />
-          <Path d="M0 -262 V-80" stroke={colors.night} strokeWidth={4} />
-          <Path d="M-58 -246 Q-80 -190 -66 -120" stroke={shade} strokeWidth={28} strokeLinecap="round" fill="none" />
-          <Path d="M58 -246 Q80 -190 66 -120" stroke={coat} strokeWidth={28} strokeLinecap="round" fill="none" />
-          <Circle cx={-66} cy={-112} r={13} fill={SKIN_DARK} />
-          <Circle cx={66} cy={-112} r={13} fill={SKIN_DARK} />
-          {/* Kopf unter dem Südwester, das Gesicht im Schatten */}
-          <Path d="M-30 -338 H30 Q34 -290 14 -268 H-14 Q-34 -290 -30 -338 Z" fill={SKIN_DARK} />
-          <Path d="M-30 -338 H30 Q33 -316 28 -304 Q0 -296 -28 -304 Q-33 -316 -30 -338 Z" fill="#16181A" />
-          <Circle cx={-12} cy={-316} r={3.2} fill="#CFC6AE" />
-          <Circle cx={12} cy={-316} r={3.2} fill="#CFC6AE" />
-          <Path d="M-38 -334 Q-42 -392 0 -396 Q42 -392 38 -334 Z" fill={coat} />
-          <Path d="M-40 -346 Q0 -360 40 -346 Q62 -326 58 -312 Q0 -332 -58 -312 Q-62 -326 -40 -346 Z" fill={shade} />
+          <Upper look={g.look} />
         </Cutout>
       </Animated.View>
     </Animated.View>
@@ -434,7 +487,7 @@ function Gatherers({ time, behind }: { time: SharedValue<number>; behind: boolea
     <Animated.View style={ABOVE_HATCH} pointerEvents="none">
       <Animated.View style={FULL_STAGE}>
         {GATHERERS.map((g, i) =>
-          g.behind === behind ? <Gatherer key={i} g={g} index={i} time={time} /> : null,
+          g.behind === behind ? <Gatherer key={i} g={g} time={time} /> : null,
         )}
       </Animated.View>
     </Animated.View>

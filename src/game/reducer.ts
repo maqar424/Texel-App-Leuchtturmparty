@@ -15,6 +15,16 @@ function enterScene(sceneId: SceneId, flags: string[]): GameState {
   return openStep({ sceneId, flags: [...flags, seen], dialog: null }, scene.intro, 0);
 }
 
+/** Nächster sichtbarer Schritt nach `from`, oder -1, wenn der Dialog zu Ende ist. */
+function nextStep(state: GameState, id: string, from: number): number {
+  const steps = story.dialogs[id].steps;
+  for (let i = from + 1; i < steps.length; i++) {
+    const requires = steps[i].requires;
+    if (!requires || state.flags.includes(requires)) return i;
+  }
+  return -1;
+}
+
 export function newGame(): GameState {
   return enterScene(story.start, []);
 }
@@ -24,7 +34,7 @@ export function currentStep(
 ): { step: Step; choices: NonNullable<Dialog['choices']> } | null {
   if (!state.dialog) return null;
   const dialog = story.dialogs[state.dialog.id];
-  const isLast = state.dialog.step === dialog.steps.length - 1;
+  const isLast = nextStep(state, state.dialog.id, state.dialog.step) === -1;
   return {
     step: dialog.steps[state.dialog.step],
     choices: isLast ? (dialog.choices ?? []) : [],
@@ -51,9 +61,8 @@ export function reducer(state: GameState, action: GameAction): GameState {
     case 'advance': {
       if (!state.dialog) return state;
       const dialog = story.dialogs[state.dialog.id];
-      if (state.dialog.step < dialog.steps.length - 1) {
-        return openStep(state, state.dialog.id, state.dialog.step + 1);
-      }
+      const next = nextStep(state, state.dialog.id, state.dialog.step);
+      if (next !== -1) return openStep(state, state.dialog.id, next);
       if (dialog.choices) return state;
       const flags = [...new Set([...state.flags, ...(dialog.setFlags ?? [])])];
       return dialog.goTo ? enterScene(dialog.goTo, flags) : { ...state, flags, dialog: null };

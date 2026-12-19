@@ -13,6 +13,8 @@ export interface Step {
   setFlag?: string;
   /** So lange lässt sich nicht weiterblättern, in Millisekunden. */
   hold?: number;
+  /** Nur zu sehen, wenn der Merker gesetzt ist. Nie beim ersten Schritt. */
+  requires?: string;
   /** Blättert nach `hold` von selbst weiter. */
   auto?: boolean;
 }

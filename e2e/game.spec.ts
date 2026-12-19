@@ -62,9 +62,12 @@ async function visitFloor2(page: Page) {
 }
 
 /** Etage 3: Seemann fragen, dann geht es zum Ende. */
-async function visitFloor3(page: Page) {
+async function visitFloor3(page: Page, drank = false) {
   await readUntil(page, 'Kunstprojekt');
+  // Wer getrunken hat, sieht noch etwas mehr.
+  if (drank) await readUntil(page, 'Schlieren');
   await panel(page).click();
+  await expect(panel(page)).toBeHidden();
   await button(page, 'Seemann mit roten Händen').click();
   await readUntil(page, 'Der denkt an die Umwelt.');
   await button(page, 'Fragen, wann die Party anfängt').click();
@@ -75,8 +78,9 @@ async function visitFloor3(page: Page) {
 }
 
 /** Das Ende bis zu Bockhards letztem Wort. */
-async function watchEnding(page: Page) {
+async function watchEnding(page: Page, drank = false) {
   await readUntil(page, 'Deinen.');
+  if (drank) await readUntil(page, 'leichter gemacht');
   await readUntil(page, 'Määäääääh!');
   await panel(page).click();
 }
@@ -174,8 +178,8 @@ test('Das Getränk wirkt bis zum Neustart, auch nach dem Neuladen', async ({ pag
 
   await expect(page.getByTestId('dizzy')).toBeVisible();
   await visitFloor2(page);
-  await visitFloor3(page);
-  await watchEnding(page);
+  await visitFloor3(page, true);
+  await watchEnding(page, true);
   await button(page, 'Neu starten').click();
   await expect(page.getByTestId('dizzy')).toHaveCount(0);
 });

@@ -234,3 +234,33 @@ describe('Inszenierung', () => {
     expect(speakers).not.toContain('sailor');
   });
 });
+
+describe('Schritte mit Bedingung', () => {
+  /** Alle Texte des Endes, je nachdem, ob getrunken wurde. */
+  function ending(flags: string[]) {
+    let s = reducer({ sceneId: 'floor3', flags, dialog: null }, { type: 'jumpTo', sceneId: 'ending' });
+    const texts: string[] = [];
+    while (s.dialog) {
+      texts.push(currentStep(s)!.step.text);
+      s = reducer(s, { type: 'advance' });
+    }
+    return texts;
+  }
+
+  it('zeigt die Zeile zum Getränk nur, wenn getrunken wurde', () => {
+    const sober = ending([]);
+    const drunk = ending([DRANK]);
+    expect(drunk.length).toBe(sober.length + 1);
+    expect(drunk).toContain('Du hast das Glas ausgetrunken. Das hat es leichter gemacht.');
+    expect(sober.at(-1)).toBe(drunk.at(-1));
+  });
+
+  it('beginnt keinen Dialog mit einem bedingten Schritt', () => {
+    for (const dialog of Object.values(story.dialogs)) expect(dialog.steps[0].requires).toBeUndefined();
+  });
+
+  it('sagt beim zweiten Zurückkommen vom Balkon nicht wieder, dass jemand dazugekommen ist', () => {
+    const s = tap({ sceneId: 'balcony', flags: [JOINT_LIT, 'captainHere'], dialog: null }, 'inside');
+    expect(s.dialog?.id).toBe('balcony.inside.again');
+  });
+});

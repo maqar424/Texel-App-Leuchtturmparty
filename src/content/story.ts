@@ -16,7 +16,7 @@ export const CHAIR_EMPTY = 'chairEmpty';
 export const JOINT_STOLEN = 'jointStolen';
 export const JOINT_FETCHED = 'jointFetched';
 export const JOINT_LIT = 'jointLit';
-/** Der Kapitän ist auf Etage 2 aufgetaucht, du hast mit dem Seemann getanzt. */
+/** Der Kapitän ist auf Etage 2 aufgetaucht, du hast mit dem Tänzer getanzt. */
 export const CAPTAIN_HERE = 'captainHere';
 export const DANCED = 'danced';
 
@@ -225,6 +225,7 @@ export const story: Story = {
           label: 'Zurück nach drinnen',
           rect: { x: 5, y: 560, width: 120, height: 740 },
           dialogs: [
+            { requires: CAPTAIN_HERE, dialog: 'balcony.inside.again' },
             { requires: JOINT_LIT, dialog: 'balcony.inside' },
             { dialog: 'balcony.inside.later' },
           ],
@@ -555,7 +556,7 @@ export const story: Story = {
     },
     'floor1.stairs': {
       steps: [
-        { speaker: 'narrator', text: 'Eine Treppe führt nach oben. Von dort kommt warmes Licht, aber kein Laut.' },
+        { speaker: 'narrator', text: 'Eine Treppe führt nach oben. Von dort kommt warmes Licht und dasselbe Lied, nur etwas schneller.' },
       ],
       choices: [
         { label: 'Hochgehen', dialog: 'floor1.up' },
@@ -566,7 +567,7 @@ export const story: Story = {
       steps: [
         {
           speaker: 'narrator',
-          text: 'Eine Treppe führt nach oben, ins warme Licht. Die Stufen atmen ein bisschen.',
+          text: 'Eine Treppe führt nach oben, ins warme Licht. Von dort kommt dasselbe Lied, nur etwas schneller. Die Stufen atmen ein bisschen.',
         },
       ],
       choices: [
@@ -642,7 +643,7 @@ export const story: Story = {
     },
     'floor2.captain.again': {
       steps: [
-        { speaker: 'captain', text: 'Die Leiter rauf. Die anderen warten nicht ewig.' },
+        { speaker: 'captain', text: 'Die Leiter rauf. Oben wartet man schon auf dich.' },
         { speaker: 'thought', text: 'Die warten auf mich. Wie aufmerksam.' },
       ],
     },
@@ -716,7 +717,7 @@ export const story: Story = {
       steps: [
         {
           speaker: 'narrator',
-          text: 'Die Sprossen sind warm, als wären gerade erst viele Hände daran gewesen.',
+          text: 'Die Sprossen sind warm, als wären schon sehr viele Hände daran gewesen.',
         },
         { speaker: 'thought', text: 'Leiterheizung. Die haben hier echt an alles gedacht.' },
       ],
@@ -748,6 +749,7 @@ export const story: Story = {
         },
         { speaker: 'butcher', text: 'Schön, dass du hochgefunden hast.' },
         { speaker: 'thought', text: 'Der hat bestimmt gemalt. Kunstprojekt. Würd ich auch gern mal.' },
+        { speaker: 'thought', text: 'Die Kerzen ziehen so schöne Schlieren.', requires: DRANK },
       ],
     },
     'floor3.cross': {
@@ -831,6 +833,11 @@ export const story: Story = {
           speaker: 'narrator',
           text: 'Im Mundwinkel steckt noch ein Joint und glimmt. Du siehst sehr entspannt aus.',
         },
+        {
+          speaker: 'narrator',
+          text: 'Du hast das Glas ausgetrunken. Das hat es leichter gemacht.',
+          requires: DRANK,
+        },
         { speaker: 'captain', text: 'Auf ein gutes Jahr, Texel.' },
         { speaker: 'sheep', text: 'Määäääääh!', effect: 'longBleat', setFlag: THE_END },
       ],
@@ -880,7 +887,7 @@ export const story: Story = {
         { speaker: 'sheep', text: 'Määäääh!', effect: 'longBleat' },
         {
           speaker: 'narrator',
-          text: 'Ganz unten in den Dünen steht Bockhard. Er schaut genau zu dir hoch.',
+          text: 'Ganz unten am Strand steht Bockhard. Er schaut genau zu dir hoch.',
         },
         { speaker: 'thought', text: 'Ich dich auch, Bockhard.' },
       ],
@@ -905,6 +912,10 @@ export const story: Story = {
     },
     'balcony.inside': {
       steps: [{ speaker: 'narrator', text: 'Drinnen dreht sich die Kugel. Und jemand ist dazugekommen.' }],
+      goTo: 'floor2',
+    },
+    'balcony.inside.again': {
+      steps: [{ speaker: 'narrator', text: 'Drinnen dreht sich die Kugel. Der Kapitän sieht zur Leiter.' }],
       goTo: 'floor2',
     },
   },
