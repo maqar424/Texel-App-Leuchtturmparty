@@ -1,0 +1,868 @@
+LEUCHTTURMPARTY · ALLE DIALOGE
+Stand: Version 0.9.0
+
+SO MACHST DU ANMERKUNGEN
+
+  Jede Zeile hat eine feste Nummer in eckigen Klammern, zum Beispiel [E2-03.2]:
+    E2     = Szene (A, E1, E2, B, E3, S)
+    03     = Dialog in dieser Szene
+    .2     = zweiter Text in diesem Dialog
+    .W1    = erste Auswahlmöglichkeit
+
+  Unter jeder Zeile steht „✎“. Schreib deine Anmerkung direkt dahinter.
+  Leer lassen heißt: passt so.
+
+  Kurzformen, wenn du magst:
+    NEU: …              neuer Text (ersetzt diese Zeile)
+    STREICHEN           Zeile fällt weg
+    DANACH: …           zusätzliche Zeile hinter dieser einfügen
+    SPRECHER: …         jemand anderes sagt es
+
+  Zu einem ganzen Dialog gibt es oben das Feld „✎ Dialog:“, zu einer Szene „✎ Szene:“.
+  Bitte die Nummern in den Klammern nicht ändern, daran finde ich die Stelle.
+
+  Was nicht zum Text gehört, steht in runden Klammern: (Inszenierung …), (wartet … s).
+  „Du denkst“ erscheint im Spiel kursiv und in Anführungszeichen.
+
+
+========================================================================
+Szene 1 · Ankunft am Leuchtturm
+========================================================================
+✎ Szene: 
+
+------------------------------------------------------------------------
+[A-01]  arrival.intro
+  Auslöser: beim ersten Betreten der Szene
+✎ Dialog: 
+
+[A-01.1] Erzähler: Texel, letztes Licht. Der Weg vom Parkplatz hat zehn Minuten gedauert. Oder zwei Stunden. Du bist wirklich sehr breit.
+    ✎ 
+
+[A-01.2] Erzähler: In deiner Tasche steckte eine Einladung: Party im Leuchtturm. Kein Absender.
+    ✎ 
+
+[A-01.3] Du denkst: Irgendwer wollte mich dabeihaben. Voll lieb eigentlich.
+    ✎ 
+
+[A-01.4] Bockhard: Määäh.
+        (Inszenierung: Bockhard blökt)
+    ✎ 
+
+------------------------------------------------------------------------
+[A-02]  arrival.sheep
+  Auslöser: Antippen: „Bockhard das Schaf“ (sonst)
+✎ Dialog: 
+
+[A-02.1] Bockhard: Määäh.
+        (Inszenierung: Bockhard blökt)
+    ✎ 
+
+[A-02.2] Erzähler: Das Schaf schaut dich an. Du schaust das Schaf an. Das geht schon eine ganze Weile so.
+    ✎ 
+
+  Auswahl:
+[A-02.W1] » Joint anbieten   → weiter mit [A-03]
+    ✎ 
+
+[A-02.W2] » Lieber selbst ziehen   → weiter mit [A-04]
+    ✎ 
+
+------------------------------------------------------------------------
+[A-03]  arrival.sheep.offer
+  Auslöser: Auswahl „Joint anbieten“ in [A-02.W1]
+✎ Dialog: 
+
+[A-03.1] Erzähler: Du hältst dem Schaf den Joint hin. Es schnuppert, sieht zum Leuchtturm und geht einen Schritt zurück.
+    ✎ 
+
+[A-03.2] Bockhard: Määäääh.
+        (Inszenierung: Bockhard blökt lang)
+    ✎ 
+
+[A-03.3] Du denkst: Ich hab kein gutes Gefühl bei der Sache.
+    ✎ 
+
+------------------------------------------------------------------------
+[A-04]  arrival.sheep.keep
+  Auslöser: Auswahl „Lieber selbst ziehen“ in [A-02.W2]
+✎ Dialog: 
+
+[A-04.1] Erzähler: Du ziehst. Lange. Das Schaf sieht dir dabei zu, als würde es sich dein Gesicht merken wollen.
+    ✎ 
+
+[A-04.2] Bockhard: Määäääh.
+        (Inszenierung: Bockhard blökt lang)
+    ✎ 
+
+[A-04.3] Du denkst: Ich hab kein gutes Gefühl bei der Sache.
+    ✎ 
+
+------------------------------------------------------------------------
+[A-05]  arrival.sheep.after
+  Auslöser: Antippen: „Bockhard das Schaf“ (nachdem Bockhard geantwortet hat)
+✎ Dialog: 
+
+[A-05.1] Erzähler: Bockhard hat alles gesagt, was er sagen wollte.
+    ✎ 
+
+------------------------------------------------------------------------
+[A-06]  arrival.door.locked
+  Auslöser: Antippen: „Tür des Leuchtturms“ (sonst)
+✎ Dialog: 
+
+[A-06.1] Du denkst: Gleich. Erst mal klären, was Bockhard von mir will.
+    ✎ 
+
+------------------------------------------------------------------------
+[A-07]  arrival.door
+  Auslöser: Antippen: „Tür des Leuchtturms“ (nachdem Bockhard geantwortet hat)
+✎ Dialog: 
+
+[A-07.1] Erzähler: Eine schwere Tür. Keine Klingel, keine Musik, kein Lachen.
+    ✎ 
+
+  Auswahl:
+[A-07.W1] » Anklopfen   → weiter mit [A-08]
+    ✎ 
+
+[A-07.W2] » Noch kurz draußen bleiben   → Textfeld schließt sich
+    ✎ 
+
+------------------------------------------------------------------------
+[A-08]  arrival.knock
+  Auslöser: Auswahl „Anklopfen“ in [A-07.W1]
+✎ Dialog: 
+
+[A-08.1] Erzähler: Klopf. Klopf. Klopf.
+        (Inszenierung: Klopfen)
+    ✎ 
+
+[A-08.2] Erzähler: Die Tür geht sofort auf. Dahinter steht niemand.
+        (Inszenierung: Tür geht auf)
+    ✎ 
+
+[A-08.3] Du denkst: Automatiktür. Stark.
+        (Inszenierung: Tür geht auf)
+    ✎ 
+
+[A-08.4] Erzähler: Du gehst trotzdem hinein.
+        (Inszenierung: Tür geht auf)
+    ✎ 
+
+  Danach: weiter in Szene 2 · Etage 1: Eingangsbereich
+
+------------------------------------------------------------------------
+[A-09]  arrival.window
+  Auslöser: Antippen: „Erleuchtetes Fenster“
+✎ Dialog: 
+
+[A-09.1] Erzähler: Ein einziges Fenster leuchtet. Kurz steht jemand darin. Dann nicht mehr.
+    ✎ 
+
+[A-09.2] Du denkst: Gemütlich.
+    ✎ 
+
+------------------------------------------------------------------------
+[A-10]  arrival.invitation
+  Auslöser: Antippen: „Einladung am Zaunpfahl“
+✎ Dialog: 
+
+[A-10.1] Erzähler: Du hast die Einladung an den Zaunpfahl gesteckt, damit du beide Hände für den Joint frei hast.
+    ✎ 
+
+[A-10.2] Erzähler: „Party im Leuchtturm. Heute Nacht. Ohne dich können wir nicht beginnen.“
+    ✎ 
+
+[A-10.3] Du denkst: Ohne mich geht’s nicht. Endlich sieht das mal jemand.
+    ✎ 
+
+
+========================================================================
+Szene 2 · Etage 1: Eingangsbereich
+========================================================================
+✎ Szene: 
+
+------------------------------------------------------------------------
+[E1-01]  floor1.intro
+  Auslöser: beim ersten Betreten der Szene
+✎ Dialog: 
+
+[E1-01.1] Erzähler: Es riecht nach Salz und nassem Hund. Drei Seefahrer sitzen im Raum verteilt, jeder so, als wären die anderen nicht da.
+        (Inszenierung: Tür geht auf)
+    ✎ 
+
+[E1-01.2] Erzähler: Zwei Luftballons. Eine Girlande. Keine Musik.
+        (Inszenierung: Tür geht auf)
+    ✎ 
+
+[E1-01.3] Kapitän: Moin. Da bist du ja.
+        (Inszenierung: Tür geht auf)
+    ✎ 
+
+[E1-01.4] Du denkst: Ohje, hier kifft ja niemand … wo bin ich hier bloß gelandet?
+        (Inszenierung: Tür geht auf)
+    ✎ 
+
+[E1-01.5] Du: Moin. Sagt mal … ist der Turm innen auch rund? Oder bin ich das?
+        (Inszenierung: Tür geht auf)
+    ✎ 
+
+[E1-01.6] Erzähler: RUMMS. Hinter dir fällt die Tür ins Schloss.
+        (Inszenierung: Tür fällt zu)
+    ✎ 
+
+[E1-01.7] Erzähler: Von den drei Seefahrern zuckt keiner.
+    ✎ 
+
+[E1-01.8] Erzähler: Dann hebt der an der Wand den Arm und schaltet ein Radio ein. Ein Liebeslied aus den Fünfzigern knistert los.
+        (Inszenierung: Radio geht an)
+    ✎ 
+
+[E1-01.9] Du denkst: Krass, Oldies. Entweder ist das ironisch gemeint, oder die warten hier seit 1956 auf den Drop.
+    ✎ 
+
+[E1-01.10] Erzähler: Der Seefahrer an der Wand steht auf und geht die Treppe hoch. Ganz langsam. Keiner sagt etwas.
+        (Inszenierung: Seefahrer geht die Treppe hoch, wartet 12 s)
+    ✎ 
+
+[E1-01.11] Kapitän: Oben ist noch ’ne bessere Party. Aber trink doch erst mal was.
+    ✎ 
+
+[E1-01.12] Du denkst: Noch besser als hier? Stark. Aber wenn ich jetzt was trinke, merk ich ja gar nicht mehr, wie breit ich bin.
+    ✎ 
+
+[E1-01.13] Du: Ne danke, ich bleibe nüchtern.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-02]  floor1.drink
+  Auslöser: Antippen: „Getränk“ (sonst)
+✎ Dialog: 
+
+[E1-02.1] Erzähler: Ein volles Glas, genau auf Griffhöhe. Sonst hat hier niemand eins.
+    ✎ 
+
+[E1-02.2] Du denkst: Für mich? Voll aufmerksam.
+    ✎ 
+
+  Auswahl:
+[E1-02.W1] » Trinken   → weiter mit [E1-03]
+    ✎ 
+
+[E1-02.W2] » Stehen lassen   → weiter mit [E1-04]
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-03]  floor1.drink.take
+  Auslöser: Auswahl „Trinken“ in [E1-02.W1]
+✎ Dialog: 
+
+[E1-03.1] Erzähler: Du trinkst das Glas in einem Zug leer. Süß. Und darunter etwas, das nicht süß ist.
+        (Inszenierung: Trinken)
+    ✎ 
+
+[E1-03.2] Erzähler: Der Kapitän nickt. Ganz langsam.
+        (Inszenierung: Trinken)
+    ✎ 
+
+[E1-03.3] Du denkst: Uiuiui. Das schiebt ja sanft von der Seite.
+        (Inszenierung: Trinken)
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-04]  floor1.drink.leave
+  Auslöser: Auswahl „Stehen lassen“ in [E1-02.W2]
+✎ Dialog: 
+
+[E1-04.1] Erzähler: Du lässt es stehen. Der Kapitän sieht auf das Glas. Dann auf dich.
+    ✎ 
+
+[E1-04.2] Du denkst: Nüchtern ist nüchtern.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-05]  floor1.drink.empty
+  Auslöser: Antippen: „Getränk“ (wenn du getrunken hast)
+✎ Dialog: 
+
+[E1-05.1] Erzähler: Das Glas ist leer. Am Boden klebt ein feiner, weißer Rest.
+    ✎ 
+
+[E1-05.2] Du denkst: Fruchtfleisch.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-06]  floor1.captain
+  Auslöser: Antippen: „Kapitän“
+✎ Dialog: 
+
+[E1-06.1] Kapitän: Geh ruhig hoch. Die warten schon.
+    ✎ 
+
+[E1-06.2] Erzähler: Er sieht zum Getränk. Dann zur Treppe. Dann wieder zum Getränk.
+    ✎ 
+
+[E1-06.3] Du denkst: Der hat seine Location echt im Griff.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-07]  floor1.chair
+  Auslöser: Antippen: „Leerer Stuhl“
+✎ Dialog: 
+
+[E1-07.1] Erzähler: Die Sitzfläche ist klatschnass. Draußen ist es trocken.
+    ✎ 
+
+[E1-07.2] Du denkst: Der hat einfach viel geschwitzt. Kenn ich.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-08]  floor1.radio
+  Auslöser: Antippen: „Radio“
+✎ Dialog: 
+
+[E1-08.1] Erzähler: Das Lied endet und fängt sofort wieder von vorne an. Kein Moderator, keine Nachrichten.
+    ✎ 
+
+[E1-08.2] Du denkst: Endlich mal ein Sender ohne Werbung.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-09]  floor1.sailorStairs
+  Auslöser: Antippen: „Seefahrer auf der Treppe“
+✎ Dialog: 
+
+[E1-09.1] Erzähler: Er sieht dich direkt an. Das macht er schon, seit du hier bist. Er blinzelt nicht.
+    ✎ 
+
+[E1-09.2] Du denkst: Endlich mal jemand, der richtig zuhört.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-10]  floor1.decoration
+  Auslöser: Antippen: „Luftballons und Girlande“
+✎ Dialog: 
+
+[E1-10.1] Erzähler: Zwei Luftballons, einer davon hat aufgegeben. Die Girlande hängt nur noch an einer Seite richtig.
+    ✎ 
+
+[E1-10.2] Du denkst: Da hat sich jemand Mühe gegeben. Irgendwann mal.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-11]  floor1.door
+  Auslöser: Antippen: „Eingangstür“
+✎ Dialog: 
+
+[E1-11.1] Erzähler: Auf der Innenseite hat die Tür keine Klinke.
+    ✎ 
+
+[E1-11.2] Du denkst: Modern.
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-12]  floor1.stairs
+  Auslöser: Antippen: „Treppe nach oben“ (sonst)
+  Auslöser: Antippen: „Licht am Ende der Treppe“ (sonst)
+✎ Dialog: 
+
+[E1-12.1] Erzähler: Eine Treppe führt nach oben. Von dort kommt warmes Licht, aber kein Laut.
+    ✎ 
+
+  Auswahl:
+[E1-12.W1] » Hochgehen   → weiter mit [E1-14]
+    ✎ 
+
+[E1-12.W2] » Noch kurz bleiben   → Textfeld schließt sich
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-13]  floor1.stairs.dizzy
+  Auslöser: Antippen: „Treppe nach oben“ (wenn du getrunken hast)
+  Auslöser: Antippen: „Licht am Ende der Treppe“ (wenn du getrunken hast)
+✎ Dialog: 
+
+[E1-13.1] Erzähler: Eine Treppe führt nach oben, ins warme Licht. Die Stufen atmen ein bisschen.
+    ✎ 
+
+  Auswahl:
+[E1-13.W1] » Hochgehen   → weiter mit [E1-14]
+    ✎ 
+
+[E1-13.W2] » Noch kurz bleiben   → Textfeld schließt sich
+    ✎ 
+
+------------------------------------------------------------------------
+[E1-14]  floor1.up
+  Auslöser: Auswahl „Hochgehen“ in [E1-12.W1]
+  Auslöser: Auswahl „Hochgehen“ in [E1-13.W1]
+✎ Dialog: 
+
+[E1-14.1] Erzähler: Du steigst an dem Seefahrer vorbei. Sein Blick geht mit. Unten steht jemand auf.
+    ✎ 
+
+[E1-14.2] Du denkst: Ah, die Stimmung lockert sich.
+    ✎ 
+
+  Danach: weiter in Szene 3 · Etage 2: Tanzfläche
+
+
+========================================================================
+Szene 3 · Etage 2: Tanzfläche
+========================================================================
+✎ Szene: 
+
+------------------------------------------------------------------------
+[E2-01]  floor2.intro
+  Auslöser: beim ersten Betreten der Szene
+✎ Dialog: 
+
+[E2-01.1] Erzähler: Eine Diskokugel dreht sich, sehr langsam. Ein einziger Scheinwerfer strahlt sie an, immer gleich.
+    ✎ 
+
+[E2-01.2] Erzähler: Darunter tanzt der Seefahrer, der vorhin hochgegangen ist. Arm hoch. Pause. Arm runter. Pause.
+    ✎ 
+
+[E2-01.3] Du denkst: Der hat seinen eigenen Style. Voll bei sich.
+    ✎ 
+
+[E2-01.4] Du denkst: Puh. Ich muss mal raus, ’n bisschen frische Luft schnappen.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-02]  floor2.dancer
+  Auslöser: Antippen: „Tanzender Seefahrer“ (sonst)
+✎ Dialog: 
+
+[E2-02.1] Erzähler: Er tanzt genau auf der Stelle. Unter seinen Stiefeln sind die Dielen schon ganz dünn.
+    ✎ 
+
+[E2-02.2] Du denkst: Der übt. Respekt.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-03]  floor2.captain
+  Auslöser: kommt von selbst nach 0,9 s, wenn der neue Joint brennt
+✎ Dialog: 
+
+[E2-03.1] Erzähler: Der Kapitän sitzt auf seinem Fass. Niemand hat ihn kommen hören.
+    ✎ 
+
+[E2-03.2] Kapitän: Frische Luft geschnappt? Gut. Dann wird jetzt getanzt.
+    ✎ 
+
+[E2-03.3] Du denkst: Oh. Ich werde aufgefordert.
+    ✎ 
+
+  Auswahl:
+[E2-03.W1] » Mittanzen   → weiter mit [E2-05]
+    ✎ 
+
+[E2-03.W2] » Lieber nicht   → weiter mit [E2-04]
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-04]  floor2.refuse
+  Auslöser: Auswahl „Lieber nicht“ in [E2-03.W2]
+✎ Dialog: 
+
+[E2-04.1] Kapitän: Das war keine Frage. Hier oben tanzt jeder.
+    ✎ 
+
+[E2-04.2] Du denkst: Na gut. Tradition ist Tradition.
+    ✎ 
+
+  Auswahl:
+[E2-04.W1] » Mittanzen   → weiter mit [E2-05]
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-05]  floor2.dance
+  Auslöser: Auswahl „Mittanzen“ in [E2-03.W1]
+  Auslöser: Auswahl „Mittanzen“ in [E2-04.W1]
+✎ Dialog: 
+
+[E2-05.1] Erzähler: Arm hoch. Pause. Arm runter. Pause. Du machst es dem Tänzer nach. Der Kapitän zählt leise mit.
+        (Inszenierung: Tanz, wartet 4,4 s)
+    ✎ 
+
+[E2-05.2] Kapitän: Jetzt bist du fast einer von uns. Die Leiter rauf.
+    ✎ 
+
+[E2-05.3] Du denkst: Fast einer von denen. Die mögen mich echt.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-06]  floor2.captain.again
+  Auslöser: Antippen: „Kapitän“
+✎ Dialog: 
+
+[E2-06.1] Kapitän: Die Leiter rauf. Die anderen warten nicht ewig.
+    ✎ 
+
+[E2-06.2] Du denkst: Die warten auf mich. Wie aufmerksam.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-07]  floor2.dancer.after
+  Auslöser: Antippen: „Tanzender Seefahrer“ (nach dem Tanz)
+✎ Dialog: 
+
+[E2-07.1] Erzähler: Er tanzt wieder für sich. Ab und zu dreht er den Kopf und prüft, ob du noch da bist.
+    ✎ 
+
+[E2-07.2] Du denkst: Tanzpartner fürs Leben.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-08]  floor2.trophy
+  Auslöser: Antippen: „Schafskopf an der Wand“
+✎ Dialog: 
+
+[E2-08.1] Erzähler: An der Wand hängt ein Schafskopf. Darunter ist etwas Dunkles heruntergelaufen. Es glänzt noch.
+    ✎ 
+
+[E2-08.2] Du denkst: Sieht aus wie Bockhard. Bestimmt ’n Fanartikel.
+    ✎ 
+
+[E2-08.3] Du denkst: Da hat wer gekleckert. Kann passieren, ist ja ’ne Party.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-09]  floor2.ball
+  Auslöser: Antippen: „Diskokugel“ (sonst)
+✎ Dialog: 
+
+[E2-09.1] Erzähler: Hundert kleine Spiegel. In jedem stehst du, ganz allein in der Mitte.
+    ✎ 
+
+[E2-09.2] Du denkst: Mega viel Platz zum Tanzen.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-10]  floor2.ball.dizzy
+  Auslöser: Antippen: „Diskokugel“ (wenn du getrunken hast)
+✎ Dialog: 
+
+[E2-10.1] Erzähler: Hundert kleine Spiegel. In jedem stehst du. In einem winkst du.
+    ✎ 
+
+[E2-10.2] Du denkst: Nett von mir.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-11]  floor2.stairs
+  Auslöser: Antippen: „Treppe nach unten“
+✎ Dialog: 
+
+[E2-11.1] Erzähler: Von unten kommt leise das Lied. Es sind mehr Stufen als vorhin.
+    ✎ 
+
+[E2-11.2] Du denkst: Runter geht immer. Später.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-12]  floor2.ladder.later
+  Auslöser: Antippen: „Leiter nach oben“ (sonst)
+✎ Dialog: 
+
+[E2-12.1] Du denkst: Erst mal frische Luft. Leitern und Kreislauf sind keine Freunde.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-13]  floor2.ladder.dance
+  Auslöser: Antippen: „Leiter nach oben“ (wenn der Kapitän da ist)
+✎ Dialog: 
+
+[E2-13.1] Kapitän: Erst wird getanzt.
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-14]  floor2.ladder
+  Auslöser: Antippen: „Leiter nach oben“ (nach dem Tanz)
+✎ Dialog: 
+
+[E2-14.1] Erzähler: Eine Leiter führt zu einer Luke in der Decke. Durch den Spalt fällt Licht.
+    ✎ 
+
+  Auswahl:
+[E2-14.W1] » Hochklettern   → weiter mit [E2-15]
+    ✎ 
+
+[E2-14.W2] » Noch kurz bleiben   → Textfeld schließt sich
+    ✎ 
+
+------------------------------------------------------------------------
+[E2-15]  floor2.up
+  Auslöser: Auswahl „Hochklettern“ in [E2-14.W1]
+✎ Dialog: 
+
+[E2-15.1] Erzähler: Die Sprossen sind warm, als wären gerade erst viele Hände daran gewesen.
+    ✎ 
+
+[E2-15.2] Du denkst: Leiterheizung. Die haben hier echt an alles gedacht.
+    ✎ 
+
+  Danach: weiter in Szene 4 · Etage 3: Die bessere Party
+
+------------------------------------------------------------------------
+[E2-16]  floor2.balcony
+  Auslöser: Antippen: „Tür zum Balkon“ (sonst)
+✎ Dialog: 
+
+[E2-16.1] Erzähler: Die Tür klemmt kurz. Dann riecht es nach Meer.
+    ✎ 
+
+  Danach: weiter in Szene 3b · Etage 2: Balkon
+
+------------------------------------------------------------------------
+[E2-17]  floor2.balcony.again
+  Auslöser: Antippen: „Tür zum Balkon“ (wenn der neue Joint brennt)
+✎ Dialog: 
+
+[E2-17.1] Du denkst: Einmal Mond geht noch.
+    ✎ 
+
+  Danach: weiter in Szene 3b · Etage 2: Balkon
+
+
+========================================================================
+Szene 3b · Etage 2: Balkon
+========================================================================
+✎ Szene: 
+
+------------------------------------------------------------------------
+[B-01]  balcony.intro
+  Auslöser: beim ersten Betreten der Szene
+✎ Dialog: 
+
+[B-01.1] Erzähler: Über dem Meer steht groß der Mond. Für einen Moment ist alles einfach nur schön.
+    ✎ 
+
+[B-01.2] Du denkst: Aaah. Frische Luft.
+    ✎ 
+
+------------------------------------------------------------------------
+[B-02]  balcony.gull
+  Auslöser: kommt von selbst nach 3 s
+✎ Dialog: 
+
+[B-02.1] Erzähler: Eine Möwe! Sie nimmt dir den Joint aus der Hand, als hättest du ihn ihr angeboten.
+        (Inszenierung: Möwe klaut den Joint, wartet 3,6 s)
+    ✎ 
+
+[B-02.2] Du denkst: Ey! … Na gut. Die hatte bestimmt auch ’nen langen Tag.
+    ✎ 
+
+[B-02.3] Du denkst: Moment. Bin ich jetzt etwa wirklich nüchtern? So hatte ich das nicht gemeint.
+    ✎ 
+
+[B-02.4] Erzähler: Du greifst in die Tasche. Da ist noch einer. Da ist immer noch einer.
+        (Inszenierung: neuer Joint aus der Tasche, wartet 2,6 s)
+    ✎ 
+
+[B-02.5] Erzähler: Klick. Klick. Brennt.
+        (Inszenierung: Feuerzeug, wartet 2,4 s)
+    ✎ 
+
+[B-02.6] Du denkst: So. Jetzt bin ich bereit, wieder reinzugehen.
+    ✎ 
+
+------------------------------------------------------------------------
+[B-03]  balcony.sheep
+  Auslöser: Antippen: „Bockhard das Schaf“
+✎ Dialog: 
+
+[B-03.1] Bockhard: Määäääh!
+        (Inszenierung: Bockhard blökt lang)
+    ✎ 
+
+[B-03.2] Erzähler: Ganz unten in den Dünen steht Bockhard. Er schaut genau zu dir hoch.
+    ✎ 
+
+[B-03.3] Du denkst: Ich dich auch, Bockhard.
+    ✎ 
+
+------------------------------------------------------------------------
+[B-04]  balcony.moon
+  Auslöser: Antippen: „Mond“
+✎ Dialog: 
+
+[B-04.1] Erzähler: Voll, rund und sehr nah. Das Meer darunter ist ungewöhnlich still.
+    ✎ 
+
+[B-04.2] Du denkst: Der ist auch voll. Wir verstehen uns.
+    ✎ 
+
+------------------------------------------------------------------------
+[B-05]  balcony.railing
+  Auslöser: Antippen: „Kerben im Geländer“
+✎ Dialog: 
+
+[B-05.1] Erzähler: Jemand hat Kerben ins Geländer geritzt, ordentlich nebeneinander. Die letzte ist noch ganz hell.
+    ✎ 
+
+[B-05.2] Du denkst: Schön, wenn Leute noch was mit den Händen machen.
+    ✎ 
+
+------------------------------------------------------------------------
+[B-06]  balcony.inside.later
+  Auslöser: Antippen: „Zurück nach drinnen“ (sonst)
+✎ Dialog: 
+
+[B-06.1] Du denkst: Noch kurz. Die Luft ist hier so schön luftig.
+    ✎ 
+
+------------------------------------------------------------------------
+[B-07]  balcony.inside
+  Auslöser: Antippen: „Zurück nach drinnen“ (wenn der neue Joint brennt)
+✎ Dialog: 
+
+[B-07.1] Erzähler: Drinnen dreht sich die Kugel. Und jemand ist dazugekommen.
+    ✎ 
+
+  Danach: weiter in Szene 3 · Etage 2: Tanzfläche
+
+
+========================================================================
+Szene 4 · Etage 3: Die bessere Party
+========================================================================
+✎ Szene: 
+
+------------------------------------------------------------------------
+[E3-01]  floor3.intro
+  Auslöser: beim ersten Betreten der Szene
+✎ Dialog: 
+
+[E3-01.1] Erzähler: Oben ist es still. Das Lied ist weg. Nur ein paar Kerzen knistern, und irgendwo tropft es.
+    ✎ 
+
+[E3-01.2] Erzähler: Mitten im Raum steht ein großes Holzkreuz, schräg wie ein X. Darauf ist ein Schaf festgeschnallt. Es hat keinen Kopf.
+    ✎ 
+
+[E3-01.3] Du denkst: Ach! Da ist ja der Rest vom Fanartikel. Ordnung muss sein.
+    ✎ 
+
+[E3-01.4] Erzähler: Daneben steht ein Seemann. Seine Hände sind rot bis zu den Handgelenken.
+    ✎ 
+
+[E3-01.5] Seemann: Schön, dass du hochgefunden hast.
+    ✎ 
+
+[E3-01.6] Du denkst: Der hat bestimmt gemalt. Kunstprojekt. Würd ich auch gern mal.
+    ✎ 
+
+------------------------------------------------------------------------
+[E3-02]  floor3.cross
+  Auslöser: Antippen: „Holzkreuz“
+✎ Dialog: 
+
+[E3-02.1] Erzähler: Dicke Balken, an jedem Ende ein Lederriemen. Die Schnallen sind blank gerieben, als würden sie oft benutzt.
+    ✎ 
+
+[E3-02.2] Du denkst: Solide gebaut. Da hält auch was Großes drauf.
+    ✎ 
+
+------------------------------------------------------------------------
+[E3-03]  floor3.body
+  Auslöser: Antippen: „Schaf ohne Kopf“
+✎ Dialog: 
+
+[E3-03.1] Erzähler: Das Fell ist sauber gekämmt. Nur am Hals hört es einfach auf.
+    ✎ 
+
+[E3-03.2] Du denkst: Zum Glück nicht Bockhard. Der steht ja unten und guckt.
+    ✎ 
+
+------------------------------------------------------------------------
+[E3-04]  floor3.bucket
+  Auslöser: Antippen: „Eimer“
+✎ Dialog: 
+
+[E3-04.1] Erzähler: Ein Holzeimer, fast voll. Alle paar Sekunden fällt ein Tropfen hinein.
+    ✎ 
+
+[E3-04.2] Du denkst: Beruhigendes Geräusch. Wie so ’n Zimmerbrunnen.
+    ✎ 
+
+------------------------------------------------------------------------
+[E3-05]  floor3.hatch
+  Auslöser: Antippen: „Luke nach unten“
+✎ Dialog: 
+
+[E3-05.1] Erzähler: Unten dreht sich die Kugel. Von hier oben sieht der Tänzer ganz klein aus.
+    ✎ 
+
+[E3-05.2] Du denkst: Runter kann ich ja immer noch.
+    ✎ 
+
+------------------------------------------------------------------------
+[E3-06]  floor3.butcher
+  Auslöser: Antippen: „Seemann mit roten Händen“
+✎ Dialog: 
+
+[E3-06.1] Seemann: Hände waschen lohnt sich noch nicht.
+    ✎ 
+
+[E3-06.2] Du denkst: Stimmt. Wasser sparen. Der denkt an die Umwelt.
+    ✎ 
+
+  Auswahl:
+[E3-06.W1] » Fragen, wann die Party anfängt   → weiter mit [E3-07]
+    ✎ 
+
+[E3-06.W2] » Lieber nichts sagen   → Textfeld schließt sich
+    ✎ 
+
+------------------------------------------------------------------------
+[E3-07]  floor3.when
+  Auslöser: Auswahl „Fragen, wann die Party anfängt“ in [E3-06.W1]
+✎ Dialog: 
+
+[E3-07.1] Seemann: Gleich. Wir warten nur noch auf die anderen.
+    ✎ 
+
+[E3-07.2] Erzähler: Unter dir knarrt die Leiter. Einer nach dem anderen kommen die Seefahrer herauf. Jeder weiß, wo er hin muss.
+        (Inszenierung: Seefahrer kommen durch die Luke, wartet 7,3 s)
+    ✎ 
+
+[E3-07.3] Du denkst: Wie eingespielt die sind. Für mich steigen die extra hoch.
+    ✎ 
+
+[E3-07.4] Erzähler: …
+        (Inszenierung: Schwarzbild, wartet 3 s, blättert von selbst weiter)
+    ✎ 
+
+  Danach: weiter in Szene 5 · Ende
+
+
+========================================================================
+Szene 5 · Ende
+========================================================================
+✎ Szene: 
+
+------------------------------------------------------------------------
+[S-01]  ending.intro
+  Auslöser: beim ersten Betreten der Szene
+✎ Dialog: 
+
+[S-01.1] Erzähler: Von außen leuchtet die Kuppel des Leuchtturms. Dahinter steht der Mond, rund und ruhig.
+    ✎ 
+
+[S-01.2] Erzähler: Hinter den Scheiben sitzen die Seefahrer im Kreis. Glut wandert von Hand zu Hand. Jetzt kiffen sie doch.
+        (Inszenierung: Kamera zoomt langsam heraus, wartet 9 s)
+    ✎ 
+
+[S-01.3] Erzähler: Außen am Turm hängt das Kreuz. Das Schaf darauf hat wieder einen Kopf. Deinen.
+    ✎ 
+
+[S-01.4] Erzähler: Im Mundwinkel steckt noch ein Joint und glimmt. Du siehst sehr entspannt aus.
+    ✎ 
+
+[S-01.5] Kapitän: Auf ein gutes Jahr, Texel.
+    ✎ 
+
+[S-01.6] Bockhard: Määäääääh!
+        (Inszenierung: Bockhard blökt lang)
+    ✎ 
+

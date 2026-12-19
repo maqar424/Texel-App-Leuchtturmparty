@@ -37,6 +37,7 @@
     "typecheck": "tsc --noEmit",
     "build:web": "expo export -p web && workbox generateSW workbox-config.js",
     "icons": "node scripts/make-icons.mjs",
+    "dialoge": "node scripts/dialoge.mjs",
     "test:e2e": "playwright test"
   },
   "private": true,
