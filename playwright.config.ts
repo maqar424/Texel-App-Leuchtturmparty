@@ -4,7 +4,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e',
   // Treppengang und Möwe lassen sich nicht überspringen.
-  timeout: 90_000,
+  timeout: 150_000,
   use: {
     baseURL: process.env.BASE_URL ?? 'http://localhost:8080',
     viewport: { width: 390, height: 844 },

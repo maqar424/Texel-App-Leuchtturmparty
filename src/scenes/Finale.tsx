@@ -1,8 +1,15 @@
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 
+import { REVEALED, ZOOM_MS } from '../content/story';
 import { colors, STAGE } from '../theme';
 import { Body, Cross } from './Attic';
 import { Cutout, Grain, Layer, place, type SceneProps } from './sprites';
@@ -239,25 +246,54 @@ const Glow = memo(function Glow({ clock }: { clock: Clock }) {
   );
 });
 
+/** Zu Beginn nur die Kuppel mit den Seefahrern, am Schluss der ganze Turm. */
+const CLOSE = { scale: 2.3, y: 560 };
+const WIDE = { scale: 1, y: STAGE.height / 2 };
+
+function useCamera(revealed: boolean) {
+  const reducedMotion = useReducedMotion();
+  // Wer mitten im Ende neu lädt, sieht gleich alles.
+  const open = useSharedValue(revealed ? 1 : 0);
+  useEffect(() => {
+    if (!revealed) return;
+    open.value = reducedMotion
+      ? 1
+      : withTiming(1, { duration: ZOOM_MS, easing: Easing.inOut(Easing.cubic) });
+  }, [open, reducedMotion, revealed]);
+  return useAnimatedStyle(() => {
+    const scale = CLOSE.scale + (WIDE.scale - CLOSE.scale) * open.value;
+    const y = CLOSE.y + (WIDE.y - CLOSE.y) * open.value;
+    return {
+      transform: [
+        { translateY: `${((STAGE.height / 2 - y) / STAGE.height) * scale * 100}%` },
+        { scale },
+      ],
+    };
+  });
+}
+
 /** Ende: der Leuchtturm von außen, oben die Runde, unten am Turm du. */
-export function Finale(_: SceneProps) {
+export function Finale({ flags }: SceneProps) {
   const clock = useClock();
+  const camera = useCamera(flags?.includes(REVEALED) ?? false);
   return (
     <Animated.View style={StyleSheet.absoluteFill}>
-      <Sky />
-      <Cloud clock={clock} />
-      <Beam clock={clock} />
-      <Lantern />
-      {EMBERS.map((ember) => (
-        <Ember key={ember.x} clock={clock} {...ember} />
-      ))}
-      <Tower />
-      <Animated.View style={place(MOUNT_BOX)}>
-        <Cross />
-        <Body />
+      <Animated.View style={[StyleSheet.absoluteFill, camera]}>
+        <Sky />
+        <Cloud clock={clock} />
+        <Beam clock={clock} />
+        <Lantern />
+        {EMBERS.map((ember) => (
+          <Ember key={ember.x} clock={clock} {...ember} />
+        ))}
+        <Tower />
+        <Animated.View style={place(MOUNT_BOX)}>
+          <Cross />
+          <Body />
+        </Animated.View>
+        <Head />
+        <Glow clock={clock} />
       </Animated.View>
-      <Head />
-      <Glow clock={clock} />
       <Grain />
     </Animated.View>
   );

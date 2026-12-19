@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
 
 import {
   playBleat,
@@ -20,6 +20,7 @@ import {
   setRadio,
 } from '../audio/sound';
 import { DRANK, RADIO_ON, story, THE_END } from '../content/story';
+import { colors } from '../theme';
 import { currentStep } from '../game/reducer';
 import type { Effect, GameAction, GameState, SceneId } from '../game/types';
 import { Arrival } from '../scenes/Arrival';
@@ -30,6 +31,7 @@ import { Finale } from '../scenes/Finale';
 import { DANCE_BEATS } from '../scenes/tempo';
 import { EmptyScene } from '../scenes/EmptyScene';
 import { CLIMB_STEPS, Entrance } from '../scenes/Entrance';
+import { GATHER_STEPS } from '../scenes/gather';
 import type { SceneProps } from '../scenes/sprites';
 import { Dizzy } from './Dizzy';
 import { HotspotLayer } from './HotspotLayer';
@@ -53,6 +55,8 @@ const EFFECT_SOUNDS: Record<Effect, () => void> = {
   newJoint: playRustle,
   light: playLighter,
   dance: () => playSteps(Array.from({ length: 6 }, (_, i) => 0.3 + (i * 24) / DANCE_BEATS)),
+  gather: () => playSteps(GATHER_STEPS),
+  blackout: () => {},
 };
 
 const ILLUSTRATIONS: Partial<Record<SceneId, ComponentType<SceneProps>>> = {
@@ -91,7 +95,7 @@ export function SceneView({ state, dispatch }: Props) {
   const place =
     state.sceneId === 'arrival' || state.sceneId === 'balcony' || state.sceneId === 'ending'
       ? 'outdoors'
-      : scene.kind === 'empty' || state.flags.includes(THE_END)
+      : scene.kind === 'empty' || state.flags.includes(THE_END) || effect === 'blackout'
         ? 'silent'
         : effect === 'doorOpen' || state.sceneId === 'floor2'
           ? 'doorway'
@@ -131,6 +135,13 @@ export function SceneView({ state, dispatch }: Props) {
   }, [hold, stepKey]);
   const waiting = hold > 0 && finishedHold !== stepKey;
 
+  // Manche Schritte blättern von selbst weiter, sobald ihre Wartezeit um ist.
+  const auto = current?.step.auto && !waiting;
+  useEffect(() => {
+    if (auto) dispatch({ type: 'advance' });
+  }, [auto, dispatch, stepKey]);
+  const blackout = effect === 'blackout';
+
   const timed = scene.kind === 'illustrated' && !state.dialog ? scene.timed : undefined;
   const timeout =
     timed &&
@@ -153,8 +164,8 @@ export function SceneView({ state, dispatch }: Props) {
       footer={
         <>
           {/* Am Ende ist die Hand nicht mehr da. */}
-          {state.sceneId !== 'ending' && <JointOverlay phase={jointPhase(effect, state.flags)} />}
-          {current ? (
+          {state.sceneId !== 'ending' && !blackout && <JointOverlay phase={jointPhase(effect, state.flags)} />}
+          {blackout ? null : current ? (
             <TextPanel
               step={current.step}
               choices={current.choices}
@@ -216,6 +227,19 @@ export function SceneView({ state, dispatch }: Props) {
           )}
         </Animated.View>
       </Dizzy>
+      {blackout && (
+        // Dunkel, nur drei Punkte: Es passiert gerade etwas.
+        <Animated.View
+          entering={FadeIn.duration(700)}
+          exiting={FadeOut.duration(400)}
+          testID="blackout"
+          style={[StyleSheet.absoluteFill, styles.blackout]}
+        >
+          <Text style={styles.dots} aria-live="polite">
+            …
+          </Text>
+        </Animated.View>
+      )}
     </Stage>
   );
 }
@@ -223,4 +247,6 @@ export function SceneView({ state, dispatch }: Props) {
 const styles = StyleSheet.create({
   hud: { padding: 14, alignItems: 'flex-start' },
   backdrop: { cursor: 'auto' },
+  blackout: { backgroundColor: '#050708', alignItems: 'center', justifyContent: 'center' },
+  dots: { color: colors.creamDim, fontSize: 40, letterSpacing: 6 },
 });

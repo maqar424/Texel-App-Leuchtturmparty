@@ -31,6 +31,8 @@ async function visitFloor2(page: Page) {
   await readUntil(page, 'Aaah. Frische Luft.');
   await panel(page).click();
   await button(page, 'Bockhard das Schaf').click();
+  // Bockhard antwortet sofort.
+  await expect(panel(page)).toContainText('Määäääh!');
   await readUntil(page, 'Ich dich auch, Bockhard.');
   await panel(page).click();
 
@@ -45,9 +47,9 @@ async function visitFloor2(page: Page) {
   await button(page, 'Zurück nach drinnen').click();
   await panel(page).click();
 
-  // Drinnen wartet der Kapitän, der Tänzer duldet kein Nein.
-  await readUntil(page, 'Du. Tanzen. Jetzt.');
-  await readUntil(page, 'Hier bin ich wohl beliebt.');
+  // Drinnen wartet der Kapitän und duldet kein Nein.
+  await readUntil(page, 'Dann wird jetzt getanzt.');
+  await readUntil(page, 'Ich werde aufgefordert.');
   await button(page, 'Lieber nicht').click();
   await readUntil(page, 'Tradition ist Tradition.');
   await button(page, 'Mittanzen').click();
@@ -66,7 +68,9 @@ async function visitFloor3(page: Page) {
   await button(page, 'Seemann mit roten Händen').click();
   await readUntil(page, 'Der denkt an die Umwelt.');
   await button(page, 'Fragen, wann die Party anfängt').click();
+  await readUntil(page, 'Einer nach dem anderen');
   await readUntil(page, 'steigen die extra hoch');
+  // Danach wird es dunkel, und das Ende beginnt von selbst.
   await panel(page).click();
 }
 
@@ -131,6 +135,8 @@ for (const choice of ['Joint anbieten', 'Lieber selbst ziehen']) {
     await visitFloor2(page);
     await expect(page.getByTestId('joint')).toBeVisible();
     await visitFloor3(page);
+    await expect(page.getByTestId('blackout')).toBeVisible();
+    await expect(page.getByTestId('text-panel')).toHaveCount(0);
     await watchEnding(page);
     await expect(page.getByTestId('joint')).toHaveCount(0);
     await button(page, 'Neu starten').click();

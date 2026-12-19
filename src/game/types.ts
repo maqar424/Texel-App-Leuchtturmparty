@@ -3,7 +3,7 @@ export type SceneId = 'arrival' | 'floor1' | 'floor2' | 'balcony' | 'floor3' | '
 export type Speaker = 'narrator' | 'thought' | 'player' | 'sheep' | 'captain' | 'sailor' | 'butcher';
 
 /** Kleine Inszenierung, die eine Szene zu einem Textschritt zeigen kann. */
-export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam' | 'drink' | 'radio' | 'climb' | 'gull' | 'newJoint' | 'light' | 'dance';
+export type Effect = 'bleat' | 'longBleat' | 'knock' | 'doorOpen' | 'doorSlam' | 'drink' | 'radio' | 'climb' | 'gull' | 'newJoint' | 'light' | 'dance' | 'gather' | 'blackout';
 
 export interface Step {
   speaker: Speaker;
@@ -13,6 +13,8 @@ export interface Step {
   setFlag?: string;
   /** So lange lässt sich nicht weiterblättern, in Millisekunden. */
   hold?: number;
+  /** Blättert nach `hold` von selbst weiter. */
+  auto?: boolean;
 }
 
 export interface Choice {

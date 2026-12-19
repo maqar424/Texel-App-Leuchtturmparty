@@ -88,18 +88,42 @@ const TRACKS = Array.from({ length: 13 }, (_, i) => {
   };
 });
 
-/** Strandhafer auf dem Dünenkamm. */
-const DUNE_GRASS = [
-  { x: 360, y: 1102, h: 34 },
-  { x: 430, y: 1072, h: 42 },
-  { x: 500, y: 1046, h: 48 },
-  { x: 560, y: 1032, h: 40 },
-  { x: 620, y: 1026, h: 52 },
-  { x: 690, y: 1018, h: 46 },
-  { x: 760, y: 1016, h: 54 },
-  { x: 830, y: 1026, h: 44 },
-  { x: 880, y: 1040, h: 38 },
+/** Oberkante der Düne, von links nach rechts. */
+const DUNE_TOP = [
+  { x: 0, y: 1150 },
+  { x: 300, y: 1120 },
+  { x: 470, y: 1060 },
+  { x: 640, y: 1022 },
+  { x: 790, y: 1016 },
+  { x: 900, y: 1050 },
 ];
+function duneTop(x: number) {
+  for (let i = 1; i < DUNE_TOP.length; i++) {
+    const a = DUNE_TOP[i - 1];
+    const b = DUNE_TOP[i];
+    if (x <= b.x) return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
+  }
+  return DUNE_TOP[DUNE_TOP.length - 1].y;
+}
+
+/** Strandhafer über die ganze Düne, vorn größer. Feste Zufallszahlen, damit nichts springt. */
+const DUNE_GRASS = (() => {
+  let seed = 11;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const tufts: { x: number; y: number; h: number; light: boolean }[] = [];
+  for (let row = 0; row < 7; row++) {
+    for (let x = -10 + row * 13; x < 910; x += 34 + row * 4) {
+      const jx = x + (next() - 0.5) * 26;
+      const y = duneTop(jx) + 6 + row * 40 + next() * 22;
+      if (y > 1380) continue;
+      tufts.push({ x: jx, y, h: 26 + row * 7 + next() * 18, light: next() > 0.55 });
+    }
+  }
+  return tufts;
+})();
+
+const tuft = ({ x, y, h }: { x: number; y: number; h: number }) =>
+  `M${x} ${y} q-6 ${-h * 0.6} -14 ${-h} M${x + 4} ${y} q2 ${-h * 0.7} 10 ${-h * 0.9} M${x + 2} ${y} v${-h * 0.8} M${x - 3} ${y} q-10 ${-h * 0.3} -20 ${-h * 0.55}`;
 
 /** Strand im Mondlicht: Brandungssaum, nasser Sand, trockener Sand mit Rippeln. */
 const Beach = memo(function Beach() {
@@ -118,13 +142,23 @@ const Beach = memo(function Beach() {
       {TRACKS.map(({ x, y, s }, i) => (
         <Ellipse key={i} cx={x} cy={y} rx={5 * s} ry={8 * s} fill="#5E543F" />
       ))}
-      {/* Düne direkt unter dem Turm, mit Strandhafer */}
-      <Path d="M0 1150 Q150 1128 300 1120 Q470 1040 640 1022 Q790 1010 900 1050 V1600 H0 Z" fill="#7C7052" />
-      <Path d="M640 1022 Q790 1010 900 1050 V1600 H560 Q700 1300 640 1022 Z" fill="#5F5640" />
-      <Path d="M300 1120 Q470 1040 640 1022 Q520 1060 420 1130 Z" fill="#A3966F" opacity={0.5} />
-      <G stroke="#4E5A3F" strokeWidth={4} strokeLinecap="round" fill="none">
-        {DUNE_GRASS.map(({ x, y, h }, i) => (
-          <Path key={i} d={`M${x} ${y} q-6 ${-h * 0.6} -14 ${-h} M${x + 4} ${y} q2 ${-h * 0.7} 10 ${-h * 0.9} M${x + 2} ${y} v${-h * 0.8}`} />
+      {/* Düne direkt unter dem Turm, dicht mit Strandhafer bewachsen */}
+      <Path d="M0 1150 Q150 1128 300 1120 Q470 1040 640 1022 Q790 1010 900 1050 V1600 H0 Z" fill="#4C5A3B" />
+      <Path d="M640 1022 Q790 1010 900 1050 V1600 H560 Q700 1300 640 1022 Z" fill="#3A4630" />
+      <Path d="M300 1120 Q470 1040 640 1022 Q520 1060 420 1130 Z" fill="#6E7D52" opacity={0.6} />
+      {/* Ein paar sandige Stellen schauen noch durch */}
+      <G fill="#7C7052" opacity={0.55}>
+        <Ellipse cx={210} cy={1196} rx={46} ry={9} />
+        <Ellipse cx={560} cy={1120} rx={38} ry={7} />
+      </G>
+      <G stroke="#33402B" strokeWidth={4} strokeLinecap="round" fill="none">
+        {DUNE_GRASS.filter((t) => !t.light).map((t, i) => (
+          <Path key={i} d={tuft(t)} />
+        ))}
+      </G>
+      <G stroke="#71834F" strokeWidth={3.5} strokeLinecap="round" fill="none">
+        {DUNE_GRASS.filter((t) => t.light).map((t, i) => (
+          <Path key={i} d={tuft(t)} />
         ))}
       </G>
       {/* Muscheln und Treibholz */}

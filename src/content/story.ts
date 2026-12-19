@@ -1,4 +1,5 @@
 import type { Story } from '../game/types';
+import { GATHER_MS } from '../scenes/gather';
 import { colors } from '../theme';
 
 /** Gesetzt, sobald das Schaf seine Meinung gesagt hat. Schaltet die Tür frei. */
@@ -29,6 +30,13 @@ export const LIGHT_MS = 2400;
 export const DANCE_MS = 4400;
 /** Bockhard hat das letzte Wort. */
 export const THE_END = 'theEnd';
+/** Die Seefahrer stehen ums Kreuz. */
+export const GATHERED = 'gathered';
+/** Ab hier zieht sich das Bild im Ende langsam auf. */
+export const REVEALED = 'revealed';
+export const ZOOM_MS = 9000;
+/** So lange bleibt es zwischen Etage 3 und dem Ende dunkel. */
+export const BLACKOUT_MS = 3000;
 
 export const story: Story = {
   start: 'arrival',
@@ -601,16 +609,11 @@ export const story: Story = {
       steps: [
         {
           speaker: 'narrator',
-          text: 'Der Kapitän ist da. Er sitzt auf seinem Fass, als hätte er es die ganze Treppe hochgetragen. Niemand hat ihn kommen hören.',
+          text: 'Der Kapitän sitzt auf seinem Fass. Niemand hat ihn kommen hören.',
           setFlag: CAPTAIN_HERE,
         },
-        { speaker: 'captain', text: 'Na? Frische Luft geschnappt? Dann bist du ja jetzt schön locker.' },
-        {
-          speaker: 'narrator',
-          text: 'Der Seemann tanzt weiter, Arm hoch, Arm runter. Aber sein Gesicht ist jetzt genau auf dich gerichtet.',
-        },
-        { speaker: 'sailor', text: 'Du. Tanzen. Jetzt.' },
-        { speaker: 'thought', text: 'Oh. Ich werde aufgefordert. Hier bin ich wohl beliebt.' },
+        { speaker: 'captain', text: 'Frische Luft geschnappt? Gut. Dann wird jetzt getanzt.' },
+        { speaker: 'thought', text: 'Oh. Ich werde aufgefordert.' },
       ],
       choices: [
         { label: 'Mittanzen', dialog: 'floor2.dance' },
@@ -619,12 +622,8 @@ export const story: Story = {
     },
     'floor2.refuse': {
       steps: [
-        { speaker: 'sailor', text: 'Das war keine Frage.' },
-        {
-          speaker: 'captain',
-          text: 'Hier oben tanzt jeder. Das gehört dazu. Das hat schon immer dazugehört.',
-        },
-        { speaker: 'thought', text: 'Na gut. Bevor’s unhöflich wird. Tradition ist Tradition.' },
+        { speaker: 'captain', text: 'Das war keine Frage. Hier oben tanzt jeder.' },
+        { speaker: 'thought', text: 'Na gut. Tradition ist Tradition.' },
       ],
       choices: [{ label: 'Mittanzen', dialog: 'floor2.dance' }],
     },
@@ -632,17 +631,13 @@ export const story: Story = {
       steps: [
         {
           speaker: 'narrator',
-          text: 'Arm hoch. Pause. Arm runter. Pause. Der Seemann macht es vor, du machst es nach. Er lässt dich nicht aus den Augen.',
+          text: 'Arm hoch. Pause. Arm runter. Pause. Du machst es dem Tänzer nach. Der Kapitän zählt leise mit.',
           effect: 'dance',
           setFlag: DANCED,
           hold: DANCE_MS,
         },
-        { speaker: 'sailor', text: 'Gut.' },
-        {
-          speaker: 'captain',
-          text: 'Siehst du. Jetzt bist du fast einer von uns. Oben geht’s weiter, wenn du so weit bist.',
-        },
-        { speaker: 'thought', text: 'Fast einer von denen. Nach einem Tanz. Die mögen mich echt.' },
+        { speaker: 'captain', text: 'Jetzt bist du fast einer von uns. Die Leiter rauf.' },
+        { speaker: 'thought', text: 'Fast einer von denen. Die mögen mich echt.' },
       ],
     },
     'floor2.captain.again': {
@@ -703,7 +698,7 @@ export const story: Story = {
       ],
     },
     'floor2.ladder.dance': {
-      steps: [{ speaker: 'sailor', text: 'Erst tanzen.' }],
+      steps: [{ speaker: 'captain', text: 'Erst wird getanzt.' }],
     },
     'floor2.ladder': {
       steps: [
@@ -806,10 +801,13 @@ export const story: Story = {
         { speaker: 'butcher', text: 'Gleich. Wir warten nur noch auf die anderen.' },
         {
           speaker: 'narrator',
-          text: 'Unter dir knarrt die Leiter. Dann noch einmal. Es sind viele Schritte.',
-          effect: 'climb',
+          text: 'Unter dir knarrt die Leiter. Einer nach dem anderen kommen die Seefahrer herauf. Jeder weiß, wo er hin muss.',
+          effect: 'gather',
+          setFlag: GATHERED,
+          hold: GATHER_MS,
         },
-        { speaker: 'thought', text: 'Jetzt kommen alle. Für mich steigen die extra hoch.' },
+        { speaker: 'thought', text: 'Wie eingespielt die sind. Für mich steigen die extra hoch.' },
+        { speaker: 'narrator', text: '…', effect: 'blackout', hold: BLACKOUT_MS, auto: true },
       ],
       goTo: 'ending',
     },
@@ -822,6 +820,8 @@ export const story: Story = {
         {
           speaker: 'narrator',
           text: 'Hinter den Scheiben sitzen die Seefahrer im Kreis. Glut wandert von Hand zu Hand. Jetzt kiffen sie doch.',
+          setFlag: REVEALED,
+          hold: ZOOM_MS,
         },
         {
           speaker: 'narrator',
@@ -877,11 +877,11 @@ export const story: Story = {
     },
     'balcony.sheep': {
       steps: [
+        { speaker: 'sheep', text: 'Määäääh!', effect: 'longBleat' },
         {
           speaker: 'narrator',
           text: 'Ganz unten in den Dünen steht Bockhard. Er schaut genau zu dir hoch.',
         },
-        { speaker: 'sheep', text: 'Määäääh!', effect: 'longBleat' },
         { speaker: 'thought', text: 'Ich dich auch, Bockhard.' },
       ],
     },

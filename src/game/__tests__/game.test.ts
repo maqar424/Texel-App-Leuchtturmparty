@@ -208,3 +208,29 @@ describe('Spielstand', () => {
     expect(parseSave(raw)).toBeNull();
   });
 });
+
+describe('Inszenierung', () => {
+  it('blättert nur nach einer Wartezeit von selbst weiter', () => {
+    const steps = Object.values(story.dialogs).flatMap((d) => d.steps);
+    const auto = steps.filter((s) => s.auto);
+    expect(auto.length).toBeGreaterThan(0);
+    for (const step of auto) expect(step.hold).toBeGreaterThan(0);
+  });
+
+  it('wird vor dem Ende dunkel', () => {
+    const when = story.dialogs['floor3.when'];
+    expect(when.goTo).toBe('ending');
+    expect(when.steps[when.steps.length - 1]).toMatchObject({ effect: 'blackout', auto: true });
+  });
+
+  it('lässt Bockhard auf dem Balkon sofort blöken', () => {
+    expect(story.dialogs['balcony.sheep'].steps[0]).toMatchObject({ speaker: 'sheep', effect: 'longBleat' });
+  });
+
+  it('lässt den Tänzer nicht sprechen', () => {
+    const speakers = ['floor2.captain', 'floor2.refuse', 'floor2.dance', 'floor2.ladder.dance'].flatMap(
+      (id) => story.dialogs[id].steps.map((s) => s.speaker),
+    );
+    expect(speakers).not.toContain('sailor');
+  });
+});

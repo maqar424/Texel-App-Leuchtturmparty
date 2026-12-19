@@ -1,10 +1,20 @@
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { StyleSheet } from 'react-native';
-import Animated, { useAnimatedReaction, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { Circle, Ellipse, G, Path, Polygon, Rect } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { colors } from '../theme';
+import { GATHERED } from '../content/story';
+import { colors, STAGE } from '../theme';
+import { depth, GATHER_SECONDS, GATHERERS, HATCH_EDGE, pose, type Gatherer } from './gather';
 import {
   FIGURE,
   figureBox,
@@ -334,6 +344,122 @@ const Butcher = memo(function Butcher({ clock }: { clock: Clock }) {
   );
 });
 
+/** Mantelfarben der Seefahrer, damit nicht alle gleich aussehen. */
+const COATS = [
+  ['#4F4D43', '#3B3A33'],
+  ['#5C5A4E', '#454439'],
+  ['#4A4E4C', '#373B3A'],
+  ['#575449', '#403E36'],
+];
+
+/** Ein Seefahrer im Ölzeug, von vorn. Kommt aus der Luke und stellt sich an seinen Platz. */
+function Gatherer({
+  g,
+  index,
+  time,
+}: {
+  g: Gatherer;
+  index: number;
+  time: SharedValue<number>;
+}) {
+  const end = g.path[g.path.length - 1];
+  const scale = depth(end.y);
+  const [coat, shade] = COATS[index % COATS.length];
+  const walk = useAnimatedStyle(() => {
+    const p = pose(g, time.value);
+    const lift = 7 * Math.sin(Math.PI * p.stride);
+    const sway = p.stride > 0 ? 2.5 * Math.sin(Math.PI * p.stride) * (p.step % 2 ? 1 : -1) : 0;
+    return {
+      transform: [
+        { translateX: `${((p.x - end.x) / (FIGURE.width * scale)) * 100}%` },
+        { translateY: `${((p.y - lift - end.y) / (FIGURE.height * scale)) * 100}%` },
+        { scale: depth(Math.min(p.y, HATCH_EDGE)) / scale },
+        { rotate: `${sway}deg` },
+      ],
+    };
+  });
+  // Gemeinsam neigen sie den Kopf zum Kreuz.
+  const bow = useAnimatedStyle(() => {
+    const p = pose(g, time.value);
+    return { transform: [{ rotate: `${(end.x < 432 ? 7 : -7) * p.bow}deg` }, { scaleY: 1 - 0.04 * p.bow }] };
+  });
+  return (
+    <Animated.View style={[figureBox(end.x, end.y, scale), rooted, walk]}>
+      <Cutout box={FIGURE}>
+        <Ellipse cy={-4} rx={80} ry={12} fill={colors.night} opacity={0.6} />
+        <Path d="M-42 -120 V-6 H-56 Q-58 -22 -44 -26 H-10 V-120 Z" fill={colors.night} />
+        <Path d="M42 -120 V-6 H56 Q58 -22 44 -26 H10 V-120 Z" fill={colors.night} />
+      </Cutout>
+      <Animated.View style={[StyleSheet.absoluteFill, rooted, bow]}>
+        <Cutout box={FIGURE}>
+          <Path d="M-62 -262 Q0 -286 62 -262 Q82 -180 74 -78 Q36 -64 0 -72 Q-36 -64 -74 -78 Q-82 -180 -62 -262 Z" fill={coat} />
+          <Path d="M-62 -262 Q-36 -274 -8 -276 L-6 -71 Q-40 -64 -74 -78 Q-82 -180 -62 -262 Z" fill={shade} />
+          <Path d="M0 -262 V-80" stroke={colors.night} strokeWidth={4} />
+          <Path d="M-58 -246 Q-80 -190 -66 -120" stroke={shade} strokeWidth={28} strokeLinecap="round" fill="none" />
+          <Path d="M58 -246 Q80 -190 66 -120" stroke={coat} strokeWidth={28} strokeLinecap="round" fill="none" />
+          <Circle cx={-66} cy={-112} r={13} fill={SKIN_DARK} />
+          <Circle cx={66} cy={-112} r={13} fill={SKIN_DARK} />
+          {/* Kopf unter dem Südwester, das Gesicht im Schatten */}
+          <Path d="M-30 -338 H30 Q34 -290 14 -268 H-14 Q-34 -290 -30 -338 Z" fill={SKIN_DARK} />
+          <Path d="M-30 -338 H30 Q33 -316 28 -304 Q0 -296 -28 -304 Q-33 -316 -30 -338 Z" fill="#16181A" />
+          <Circle cx={-12} cy={-316} r={3.2} fill="#CFC6AE" />
+          <Circle cx={12} cy={-316} r={3.2} fill="#CFC6AE" />
+          <Path d="M-38 -334 Q-42 -392 0 -396 Q42 -392 38 -334 Z" fill={coat} />
+          <Path d="M-40 -346 Q0 -360 40 -346 Q62 -326 58 -312 Q0 -332 -58 -312 Q-62 -326 -40 -346 Z" fill={shade} />
+        </Cutout>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** Bis zur Vorderkante der Luke. Darunter steckt, wer noch auf der Leiter steht. */
+const ABOVE_HATCH = {
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  width: '100%',
+  height: `${(HATCH_EDGE / STAGE.height) * 100}%`,
+  overflow: 'hidden',
+} as const;
+const FULL_STAGE = {
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  width: '100%',
+  height: `${(STAGE.height / HATCH_EDGE) * 100}%`,
+} as const;
+
+function Gatherers({ time, behind }: { time: SharedValue<number>; behind: boolean }) {
+  return (
+    <Animated.View style={ABOVE_HATCH} pointerEvents="none">
+      <Animated.View style={FULL_STAGE}>
+        {GATHERERS.map((g, i) =>
+          g.behind === behind ? <Gatherer key={i} g={g} index={i} time={time} /> : null,
+        )}
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** Zeit seit dem ersten Knarren der Leiter, in Sekunden. Vorher steht niemand im Raum. */
+function useGathering(effect: SceneProps['effect'], flags: string[] | undefined) {
+  const reducedMotion = useReducedMotion();
+  const here = flags?.includes(GATHERED) ?? false;
+  const time = useSharedValue(here ? GATHER_SECONDS : -1);
+  useEffect(() => {
+    if (effect === 'gather' && !reducedMotion) {
+      time.value = 0;
+      time.value = withTiming(GATHER_SECONDS, {
+        duration: GATHER_SECONDS * 1000,
+        easing: Easing.linear,
+      });
+    } else if (here) {
+      time.value = GATHER_SECONDS;
+    }
+  }, [effect, here, reducedMotion, time]);
+  return { time, shown: here || effect === 'gather' };
+}
+
 const Shade = memo(function Shade() {
   return (
     <Layer>
@@ -344,17 +470,20 @@ const Shade = memo(function Shade() {
 });
 
 /** Etage 3: Kerzen, das Kreuz mit dem Schaf ohne Kopf und der Seemann daneben. */
-export function Attic({ onDrip }: SceneProps) {
+export function Attic({ effect, flags, onDrip }: SceneProps) {
   const clock = useClock();
   useDrip(clock, onDrip);
+  const { time, shown } = useGathering(effect, flags);
   return (
     <Animated.View style={StyleSheet.absoluteFill}>
       <Room />
       {CANDLES.slice(2, 4).map((candle) => (
         <Candle key={candle.x + candle.y} clock={clock} {...candle} />
       ))}
+      {shown && <Gatherers time={time} behind />}
       <Cross />
       <Body />
+      {shown && <Gatherers time={time} behind={false} />}
       <Bucket />
       <Drop clock={clock} />
       <Butcher clock={clock} />
