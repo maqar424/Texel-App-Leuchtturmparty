@@ -1,6 +1,6 @@
 {
   "name": "leuchtturmparty",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/josefin-sans": "^0.4.2",
@@ -38,7 +38,8 @@
     "build:web": "expo export -p web && workbox generateSW workbox-config.js",
     "icons": "node scripts/make-icons.mjs",
     "dialoge": "node scripts/dialoge.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "stimmen": "node scripts/stimmen.mjs"
   },
   "private": true,
   "jest": {

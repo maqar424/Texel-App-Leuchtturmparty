@@ -22,6 +22,8 @@ type SampleName = keyof typeof SAMPLES;
 interface Engine {
   context: AudioContext;
   effects: GainNode;
+  /** Das Radio, leiser, solange jemand spricht. */
+  music: GainNode;
   ambience: GainNode;
   walls: BiquadFilterNode;
   noise: AudioBuffer;
@@ -29,6 +31,10 @@ interface Engine {
   howl: { filter: BiquadFilterNode; gain: GainNode };
   samples: Partial<Record<SampleName, Promise<AudioBuffer>>>;
   song?: Promise<AudioBuffer>;
+  voices: Map<string, Promise<AudioBuffer>>;
+  voice?: { source: AudioBufferSourceNode; gain: GainNode };
+  /** Hall für Gedanken, wird beim ersten Gedanken erzeugt. */
+  head?: ConvolverNode;
   radio?: {
     where: keyof typeof RADIO;
     gain: GainNode;
@@ -78,6 +84,8 @@ function createEngine(): Engine {
   limiter.connect(context.destination);
   const effects = context.createGain();
   effects.connect(limiter);
+  const music = context.createGain();
+  music.connect(effects);
   const ambience = context.createGain();
   ambience.gain.value = 0;
   const walls = context.createBiquadFilter();
@@ -123,7 +131,7 @@ function createEngine(): Engine {
   const foam = noiseBand('bandpass', 1900, 0.5, 0.012);
   sway(foam.gain.gain, 0.083, 0.01);
 
-  return { context, effects, ambience, walls, noise, wind, howl, samples: {} };
+  return { context, effects, music, ambience, walls, noise, wind, howl, samples: {}, voices: new Map() };
 }
 
 function audible() {
@@ -338,7 +346,7 @@ export async function setRadio(where: keyof typeof RADIO | 'off', warmUp = false
   const walls = context.createBiquadFilter();
   walls.type = 'lowpass';
   walls.frequency.value = cutoff;
-  gain.connect(walls).connect(effects);
+  gain.connect(walls).connect(engine.music);
   const radio: NonNullable<Engine['radio']> = { where, gain, walls };
   engine.radio = radio;
   const requested = context.currentTime;
@@ -405,6 +413,97 @@ export async function setRadio(where: keyof typeof RADIO | 'off', warmUp = false
     source.start(at + 0.8);
   } catch (error) {
     console.warn('Lied nicht erzeugt:', error);
+  }
+}
+
+const VOICE_LEVEL = 1.1;
+/** So leise wird das Radio, solange jemand spricht. */
+const DUCK = 0.4;
+/** Zählt mit, damit eine spät geladene Zeile nicht über die nächste spricht. */
+let voiceTurn = 0;
+
+function loadVoice(target: Engine, url: string) {
+  let buffer = target.voices.get(url);
+  if (!buffer) {
+    buffer = fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`${url}: ${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then((data) => target.context.decodeAudioData(data));
+    // Fehlgeschlagenes nicht merken, beim nächsten Mal neu versuchen.
+    buffer.catch(() => target.voices.delete(url));
+    target.voices.set(url, buffer);
+  }
+  return buffer;
+}
+
+/** Lädt Zeilen vorab, die gleich gebraucht werden. */
+export function preloadVoices(urls: string[]) {
+  if (!engine) return;
+  for (const url of urls) loadVoice(engine, url).catch(() => {});
+}
+
+/** Kurzer, dichter Raumhall aus abklingendem Rauschen: Die Stimme im eigenen Kopf. */
+function headReverb(target: Engine) {
+  if (target.head) return target.head;
+  const { context } = target;
+  const length = Math.floor(context.sampleRate * 0.7);
+  const impulse = context.createBuffer(2, length, context.sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const data = impulse.getChannelData(channel);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3;
+  }
+  target.head = context.createConvolver();
+  target.head.buffer = impulse;
+  const wet = context.createGain();
+  wet.gain.value = 0.35;
+  target.head.connect(wet).connect(target.effects);
+  return target.head;
+}
+
+/** Bricht die laufende Zeile mit kurzem Ausblenden ab. */
+export function stopVoice() {
+  voiceTurn++;
+  if (!engine?.voice) return;
+  const { context, music } = engine;
+  const { source, gain } = engine.voice;
+  gain.gain.setTargetAtTime(0, context.currentTime, 0.03);
+  source.stop(context.currentTime + 0.15);
+  music.gain.setTargetAtTime(1, context.currentTime, 0.3);
+  engine.voice = undefined;
+}
+
+/**
+ * Spricht eine Zeile, nach `delay` Sekunden. Eine neue Zeile beendet die vorige.
+ * `thought`: leise im Kopf, mit etwas Hall.
+ */
+export async function speak(url: string, { delay = 0, thought = false } = {}) {
+  stopVoice();
+  if (!engine) return;
+  const target = engine;
+  const turn = voiceTurn;
+  try {
+    const buffer = await loadVoice(target, url);
+    if (turn !== voiceTurn || !audible()) return;
+    const { context, music } = target;
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    const gain = context.createGain();
+    gain.gain.value = VOICE_LEVEL;
+    source.connect(gain).connect(target.effects);
+    if (thought) gain.connect(headReverb(target));
+    const at = context.currentTime + delay;
+    music.gain.setTargetAtTime(DUCK, Math.max(context.currentTime, at - 0.2), 0.15);
+    source.start(at);
+    source.onended = () => {
+      if (target.voice?.source !== source) return;
+      target.voice = undefined;
+      music.gain.setTargetAtTime(1, context.currentTime, 0.4);
+    };
+    target.voice = { source, gain };
+  } catch (error) {
+    console.warn('Stimme nicht geladen:', error);
   }
 }
 

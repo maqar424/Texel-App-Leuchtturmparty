@@ -264,3 +264,27 @@ describe('Schritte mit Bedingung', () => {
     expect(s.dialog?.id).toBe('balcony.inside.again');
   });
 });
+
+describe('Stimmen', () => {
+  const { existsSync, readdirSync } = require('node:fs') as typeof import('node:fs');
+  const { join } = require('node:path') as typeof import('node:path');
+  const { isSpoken, voiceKey } = require('../../audio/voiceKey') as typeof import('../../audio/voiceKey');
+  const folder = join(__dirname, '../../../public/voices');
+  const spoken = Object.values(story.dialogs).flatMap((d) => d.steps.filter(isSpoken));
+
+  it('hat für jede gesprochene Zeile eine Aufnahme (sonst: npm run stimmen)', () => {
+    const missing = spoken.filter((s) => !existsSync(join(folder, `${voiceKey(s)}.mp3`)));
+    expect(missing.map((s) => s.text)).toEqual([]);
+  });
+
+  it('hat keine Aufnahmen für Zeilen, die es nicht mehr gibt', () => {
+    const keys = new Set(spoken.map((s) => `${voiceKey(s)}.mp3`));
+    expect(readdirSync(folder).filter((f) => !keys.has(f))).toEqual([]);
+  });
+
+  it('liest Bockhard und Pausen nicht vor', () => {
+    expect(isSpoken({ speaker: 'sheep', text: 'Määäh.' })).toBe(false);
+    expect(isSpoken({ speaker: 'narrator', text: '…' })).toBe(false);
+    expect(voiceKey({ speaker: 'narrator', text: 'a' })).toMatch(/^[0-9a-f]{8}$/);
+  });
+});

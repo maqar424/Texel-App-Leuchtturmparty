@@ -16,9 +16,13 @@ import {
   playRustle,
   playSquall,
   playSteps,
+  preloadVoices,
   setAmbience,
   setRadio,
+  speak,
+  stopVoice,
 } from '../audio/sound';
+import { isSpoken, voiceUrl } from '../audio/voiceKey';
 import { DRANK, RADIO_ON, story, THE_END } from '../content/story';
 import { colors } from '../theme';
 import { currentStep } from '../game/reducer';
@@ -59,6 +63,14 @@ const EFFECT_SOUNDS: Record<Effect, () => void> = {
   blackout: () => {},
 };
 
+/** So lange wartet die Stimme, damit sie nicht über das Geräusch spricht, in Sekunden. */
+const VOICE_DELAY: Partial<Record<Effect, number>> = {
+  knock: 2.3,
+  doorSlam: 0.9,
+  light: 1.3,
+  drink: 1.6,
+};
+
 const ILLUSTRATIONS: Partial<Record<SceneId, ComponentType<SceneProps>>> = {
   arrival: Arrival,
   floor1: Entrance,
@@ -76,6 +88,7 @@ interface Props {
 export function SceneView({ state, dispatch }: Props) {
   const scene = story.scenes[state.sceneId];
   const current = currentStep(state);
+  const stepKey = state.dialog && `${state.dialog.id}:${state.dialog.step}`;
   const [highlighted, setHighlighted] = useState(false);
 
   useEffect(() => {
@@ -104,6 +117,26 @@ export function SceneView({ state, dispatch }: Props) {
     setAmbience(place);
   }, [place]);
 
+  // Jede Textzeile wird vorgelesen. Weiterblättern bricht sie ab.
+  const voice = current && isSpoken(current.step) ? current.step : null;
+  useEffect(() => {
+    if (!voice) return stopVoice();
+    speak(voiceUrl(voice), {
+      delay: 0.25 + ((voice.effect && VOICE_DELAY[voice.effect]) ?? 0),
+      thought: voice.speaker === 'thought',
+    });
+  }, [voice, stepKey]);
+  useEffect(() => stopVoice, []);
+  // Die nächsten Zeilen und alles, was ein Tippen in der Szene öffnet, schon laden.
+  useEffect(() => {
+    const upcoming = state.dialog
+      ? story.dialogs[state.dialog.id].steps.slice(state.dialog.step + 1, state.dialog.step + 3)
+      : scene.kind === 'illustrated'
+        ? scene.hotspots.flatMap((h) => h.dialogs.map((d) => story.dialogs[d.dialog].steps[0]))
+        : [];
+    preloadVoices(upcoming.filter(isSpoken).map(voiceUrl));
+  }, [scene, state.dialog]);
+
   const Illustration = ILLUSTRATIONS[state.sceneId];
 
   const drunk = effect === 'drink' || state.flags.includes(DRANK);
@@ -122,7 +155,6 @@ export function SceneView({ state, dispatch }: Props) {
   }, [radio]);
 
   const reducedMotion = useReducedMotion();
-  const stepKey = state.dialog && `${state.dialog.id}:${state.dialog.step}`;
   const hold = reducedMotion ? 0 : (current?.step.hold ?? 0);
   const [finishedHold, setFinishedHold] = useState<string | null>(null);
   useEffect(() => {

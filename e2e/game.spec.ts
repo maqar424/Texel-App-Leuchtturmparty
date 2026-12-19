@@ -219,6 +219,20 @@ test('Ton lässt sich ausschalten, auch über das Neuladen hinaus', async ({ pag
   await expect(button(page, 'Ton ausschalten')).toBeVisible();
 });
 
+test('liest die Zeilen vor und lädt die nächsten vorab', async ({ page }) => {
+  const voices: string[] = [];
+  page.on('response', (r) => {
+    if (r.url().includes('/voices/') && r.ok()) voices.push(new URL(r.url()).pathname);
+  });
+  await page.goto('/');
+  await button(page, 'Neues Spiel').click();
+  await expect(panel(page)).toContainText('Texel, letztes Licht.');
+  await expect.poll(() => voices.length).toBeGreaterThanOrEqual(2);
+  await panel(page).click();
+  await expect(panel(page)).toContainText('Einladung');
+  expect(new Set(voices).size).toBe(voices.length);
+});
+
 test('startet offline nach dem ersten Besuch, samt Schriften', async ({ page, context }) => {
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -227,6 +241,8 @@ test('startet offline nach dem ersten Besuch, samt Schriften', async ({ page, co
   await button(page, 'Neues Spiel').click();
   await expect(panel(page)).toContainText('Texel, letztes Licht.');
   expect(await page.evaluate(async () => (await fetch('/sounds/bleat.wav')).ok)).toBe(true);
+  const voice = await page.evaluate(async () => (await fetch(performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/voices/')) ?? '/voices/x.mp3')).status);
+  expect(voice).toBe(200);
   const failedFonts = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].filter((f) => f.status === 'error').length;
