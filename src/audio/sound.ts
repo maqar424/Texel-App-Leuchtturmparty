@@ -21,9 +21,12 @@ type SampleName = keyof typeof SAMPLES;
 
 interface Engine {
   context: AudioContext;
+  /** Die vier Spuren der Mischung, siehe `MIX`. */
   effects: GainNode;
-  /** Das Radio, leiser, solange jemand spricht. */
+  voices: GainNode;
   music: GainNode;
+  calm: GainNode;
+  /** Wind und Meer je nach Ort, vor `calm`. */
   ambience: GainNode;
   walls: BiquadFilterNode;
   noise: AudioBuffer;
@@ -31,7 +34,8 @@ interface Engine {
   howl: { filter: BiquadFilterNode; gain: GainNode };
   samples: Partial<Record<SampleName, Promise<AudioBuffer>>>;
   song?: Promise<AudioBuffer>;
-  voices: Map<string, Promise<AudioBuffer>>;
+  /** Geladene Sprachaufnahmen nach Adresse. */
+  lines: Map<string, Promise<AudioBuffer>>;
   voice?: { source: AudioBufferSourceNode; gain: GainNode };
   /** Hall für Gedanken, wird beim ersten Gedanken erzeugt. */
   head?: ConvolverNode;
@@ -42,6 +46,14 @@ interface Engine {
     source?: AudioBufferSourceNode;
   };
 }
+
+/**
+ * Die Mischung: Stimmen vorn, Geräusche gleich dahinter, Wind, Meer und Radio darunter.
+ * Gemessen im Bereich, den Handylautsprecher wiedergeben (300 Hz bis 5 kHz).
+ * Solange jemand spricht, treten Wind, Meer und Radio zurück (`DUCK`).
+ */
+const MIX = { voices: 1.8, effects: 1, music: 0.9, ambience: 1.2 };
+const DUCK = { music: 0.2, ambience: 0.4 };
 
 const RADIO_LEVEL = 0.34;
 /** Das Radio im selben Raum oder durch den Dielenboden gehört. */
@@ -79,19 +91,31 @@ function createEngine(): Engine {
   const context = new AudioContext();
   const noise = createNoise(context);
 
-  // Fängt Spitzen ab, wenn Böe und Geräusche zusammenfallen.
+  // Fängt nur Spitzen ab, wenn Böe, Stimme und Geräusch zusammenfallen. Mit den Standardwerten
+  // würde der Kompressor jede Stimme mitsamt allem anderen herunterdrücken.
   const limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = -3;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.15;
   limiter.connect(context.destination);
-  const effects = context.createGain();
-  effects.connect(limiter);
-  const music = context.createGain();
-  music.connect(effects);
+  const track = (level: number) => {
+    const gain = context.createGain();
+    gain.gain.value = level;
+    gain.connect(limiter);
+    return gain;
+  };
+  const effects = track(MIX.effects);
+  const voices = track(MIX.voices);
+  const music = track(MIX.music);
+  const calm = track(MIX.ambience);
   const ambience = context.createGain();
   ambience.gain.value = 0;
   const walls = context.createBiquadFilter();
   walls.type = 'lowpass';
   walls.frequency.value = PLACES.outdoors.cutoff;
-  ambience.connect(walls).connect(limiter);
+  ambience.connect(walls).connect(calm);
 
   /** Gefiltertes Rauschen, das in der Umgebung endlos läuft. */
   const noiseBand = (type: BiquadFilterType, frequency: number, q: number, level: number) => {
@@ -131,7 +155,20 @@ function createEngine(): Engine {
   const foam = noiseBand('bandpass', 1900, 0.5, 0.012);
   sway(foam.gain.gain, 0.083, 0.01);
 
-  return { context, effects, music, ambience, walls, noise, wind, howl, samples: {}, voices: new Map() };
+  return {
+    context,
+    effects,
+    voices,
+    music,
+    calm,
+    ambience,
+    walls,
+    noise,
+    wind,
+    howl,
+    samples: {},
+    lines: new Map(),
+  };
 }
 
 function audible() {
@@ -416,14 +453,11 @@ export async function setRadio(where: keyof typeof RADIO | 'off', warmUp = false
   }
 }
 
-const VOICE_LEVEL = 1.1;
-/** So leise wird das Radio, solange jemand spricht. */
-const DUCK = 0.4;
 /** Zählt mit, damit eine spät geladene Zeile nicht über die nächste spricht. */
 let voiceTurn = 0;
 
 function loadVoice(target: Engine, url: string) {
-  let buffer = target.voices.get(url);
+  let buffer = target.lines.get(url);
   if (!buffer) {
     buffer = fetch(url)
       .then((response) => {
@@ -432,8 +466,8 @@ function loadVoice(target: Engine, url: string) {
       })
       .then((data) => target.context.decodeAudioData(data));
     // Fehlgeschlagenes nicht merken, beim nächsten Mal neu versuchen.
-    buffer.catch(() => target.voices.delete(url));
-    target.voices.set(url, buffer);
+    buffer.catch(() => target.lines.delete(url));
+    target.lines.set(url, buffer);
   }
   return buffer;
 }
@@ -458,19 +492,32 @@ function headReverb(target: Engine) {
   target.head.buffer = impulse;
   const wet = context.createGain();
   wet.gain.value = 0.35;
-  target.head.connect(wet).connect(target.effects);
+  target.head.connect(wet).connect(target.voices);
   return target.head;
+}
+
+/** Wind, Meer und Radio treten zurück, solange jemand spricht, und kommen danach wieder. */
+function duck(target: Engine, speaking: boolean, at = target.context.currentTime) {
+  const { context } = target;
+  for (const [track, level, ducked] of [
+    [target.music, MIX.music, DUCK.music],
+    [target.calm, MIX.ambience, DUCK.ambience],
+  ] as const) {
+    // Ein noch nicht begonnenes Zurücktreten verwerfen, falls die Zeile abgebrochen wurde.
+    track.gain.cancelScheduledValues(context.currentTime);
+    track.gain.setTargetAtTime(speaking ? level * ducked : level, at, speaking ? 0.12 : 0.5);
+  }
 }
 
 /** Bricht die laufende Zeile mit kurzem Ausblenden ab. */
 export function stopVoice() {
   voiceTurn++;
   if (!engine?.voice) return;
-  const { context, music } = engine;
+  const { context } = engine;
   const { source, gain } = engine.voice;
   gain.gain.setTargetAtTime(0, context.currentTime, 0.03);
   source.stop(context.currentTime + 0.15);
-  music.gain.setTargetAtTime(1, context.currentTime, 0.3);
+  duck(engine, false);
   engine.voice = undefined;
 }
 
@@ -486,20 +533,19 @@ export async function speak(url: string, { delay = 0, thought = false } = {}) {
   try {
     const buffer = await loadVoice(target, url);
     if (turn !== voiceTurn || !audible()) return;
-    const { context, music } = target;
+    const { context } = target;
     const source = context.createBufferSource();
     source.buffer = buffer;
     const gain = context.createGain();
-    gain.gain.value = VOICE_LEVEL;
-    source.connect(gain).connect(target.effects);
+    source.connect(gain).connect(target.voices);
     if (thought) gain.connect(headReverb(target));
     const at = context.currentTime + delay;
-    music.gain.setTargetAtTime(DUCK, Math.max(context.currentTime, at - 0.2), 0.15);
+    duck(target, true, Math.max(context.currentTime, at - 0.25));
     source.start(at);
     source.onended = () => {
       if (target.voice?.source !== source) return;
       target.voice = undefined;
-      music.gain.setTargetAtTime(1, context.currentTime, 0.4);
+      duck(target, false);
     };
     target.voice = { source, gain };
   } catch (error) {

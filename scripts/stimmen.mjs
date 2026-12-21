@@ -4,11 +4,12 @@
  *
  * Aufruf: npm run stimmen
  * Alle neu einsprechen, etwa nach einer Änderung an den Stimmen: npm run stimmen -- --alle
+ * Nur einzelne Sprecher neu: npm run stimmen -- --alle=narrator,captain
  * Nur die Liste der Zeilen als JSON schreiben: npm run stimmen -- --liste datei.json
  *
  * Braucht Piper (freie, lokale Sprachsynthese) mit deutschen Stimmen in $TTS_HOME,
  * Standard ~/.cache/leuchtturmparty-tts:
- *   python3 -m venv venv && ./venv/bin/pip install piper-tts soundfile numpy
+ *   python3 -m venv venv && ./venv/bin/pip install piper-tts soundfile numpy scipy pyloudnorm praat-parselmouth
  *   ./venv/bin/python -m piper.download_voices --download-dir models \
  *     de_DE-thorsten-high de_DE-karlsson-low de_DE-pavoque-low
  */
@@ -50,7 +51,7 @@ if (flag !== -1) {
 }
 const result = spawnSync(
   join(home, 'venv/bin/python'),
-  ['-I', join(root, 'scripts/stimmen.py'), list, join(home, 'models'), join(root, 'public/voices'), ...process.argv.filter((a) => a === '--alle')],
+  ['-I', join(root, 'scripts/stimmen.py'), list, join(home, 'models'), join(root, 'public/voices'), ...process.argv.filter((a) => a.startsWith('--alle'))],
   { stdio: 'inherit' },
 );
 rmSync(out, { recursive: true });
